@@ -1,0 +1,67 @@
+{
+  "title": "Near-linear hardness for the rank-one problem in matrix spaces over finite fields",
+  "author": "Joshua Nunley",
+  "version": "0.1.0",
+  "date": "2026-12-18",
+  "field": "Computational complexity / Coding theory",
+  "short_title": "Rank-one hardness in matrix spaces",
+  "summary": "Deterministic 3-SAT reduction to matrix spaces with rank one versus minimum nonzero rank above N^(1-epsilon) over each fixed finite field. Lean 4 machine proof.",
+  "problem": "The input to the rank problem is an independent basis of a nonzero linear space of square matrices. The question concerns the minimum rank among **nonzero** members of its span. The bound measures the side $N$ of the printed matrices. The polynomial time bound uses the length of the encoded 3-SAT instance.",
+  "scope": "Lean proves the reduction from signed three-slot clauses with binary variable names to a dense basis on a deterministic binary-stack machine. The usual inference of NP-hardness uses the standard NP-completeness of 3-SAT externally. The machine theorem includes neither symmetry nor the stronger one-input-bit-per-generator restriction.",
+  "keywords": [
+    "computational-complexity",
+    "np-hardness",
+    "matrix-rank",
+    "rank-minimization",
+    "inapproximability",
+    "coding-theory",
+    "minimum-distance",
+    "finite-fields",
+    "lean4",
+    "mathlib"
+  ],
+  "results": {
+    "field": "any fixed finite field F",
+    "loss": "any fixed real 0 < epsilon < 1",
+    "source": "3-SAT",
+    "size": "N = printed square matrix side > 1",
+    "yes": "minimum nonzero rank = 1",
+    "no": "minimum nonzero rank strictly greater than N^(1-epsilon)",
+    "output": "nonempty independent basis",
+    "time": "deterministic polynomial in the input bit length"
+  },
+  "repository": "https://github.com/joshnunley/rank-one-matrix-space-hardness",
+  "paper": "paper/paper.pdf",
+  "text": "paper/paper.md",
+  "ai_disclosure": "AI_USE.md",
+  "status": "Preprint. Substantial AI contribution. No human peer review claimed.",
+  "formal_entries": [
+    {
+      "file": "lean/uniform-lean/UMachine.lean",
+      "theorems": [
+        "HardRank.Named.machine_rank_one_gap",
+        "HardRank.dense_unique"
+      ]
+    },
+    {
+      "file": "lean/uniform-lean/UNamed.lean",
+      "theorems": [
+        "HardRank.Named.equivalent"
+      ]
+    },
+    {
+      "file": "lean/uniform-lean/UDistance.lean",
+      "theorems": [
+        "HardRank.CheckInput.uniform"
+      ]
+    },
+    {
+      "file": "lean/uniform-lean/UOriginal.lean",
+      "theorems": [
+        "HardRank.rank_one_gap"
+      ]
+    }
+  ],
+  "lean_version": "4.33.1",
+  "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474"
+}
