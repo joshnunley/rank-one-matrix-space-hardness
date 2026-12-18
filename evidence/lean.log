@@ -3,23 +3,14 @@ Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c
 Checking FoldedRank
 'FoldedRank.count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FoldedRank.square_bound' depends on axioms: [propext, Quot.sound]
-'FoldedRank.tall_bound' depends on axioms: [propext, Quot.sound]
 'FoldedRank.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
-'FoldedRank.averaging' depends on axioms: [propext, Classical.choice, Quot.sound]
-'FoldedRank.locator' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FoldedRank.floor_bound' depends on axioms: [propext, Quot.sound]
 
 Checking DistanceRank
+'DistanceRank.common_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceRank.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DistanceRank.finite_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DistanceRank.transfer_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RankEquations
-'DistanceRank.equations_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'DistanceRank.equation_count' depends on axioms: [propext, Classical.choice, Quot.sound]
-'DistanceRank.field_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RankExponent
-'DistanceRank.asymptotic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking WeightedTables
 'WeightedTables.push_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -30,16 +21,39 @@ Checking WeightedTables
 'WeightedTables.predicate_push' depends on axioms: [propext, Classical.choice, Quot.sound]
 'WeightedTables.mean_to_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking TableCode
-'TableCode.distance_from_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
-'TableCode.rank_from_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking GluePair
 'Reconstruction.glue_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking Reconstruction
 'Reconstruction.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Reconstruction.sparse_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking AxisVariance
+'AxisFit.err_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AxisFit.select_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking PartialMoves
+'Transport.swap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking AxisPatch
+'AxisFit.Axis.rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AxisFit.Axis.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking AxisTensor
+'AxisFit.Axis.Test.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking AxisPolynomial
+'AxisFit.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SampleGrid
+'AxisFit.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking GridDensity
+'AxisFit.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AxisFit.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ReadAssignment
+'AxisFit.Reader.read' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking JetOrder
 'Jet.collision_root' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -62,16 +76,19 @@ Checking PolarTrim
 'Jet.three_kernels' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Jet.trim_jet' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking PolarDual
-'Jet.trim_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Jet.scale_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking PolarCover
 'Polar.Family.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking PolarCounts
 'Polar.Family.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Polar.Family.global_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RankExponent
+'DistanceRank.asymptotic_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking TableCode
+'TableCode.distance_from_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TableCode.rank_from_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking ShortBlock
 'Shortening.Block.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -86,46 +103,12 @@ Checking ShortStep
 'Shortening.step' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Shortening.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking AxisVariance
-'AxisFit.err_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AxisFit.select_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking AxisPatch
-'AxisFit.Axis.rough' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AxisFit.Axis.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking AxisTensor
-'AxisFit.Axis.Test.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking AxisPolynomial
-'AxisFit.fit' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking SampleGrid
-'AxisFit.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking GridDensity
-'AxisFit.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AxisFit.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ReadAssignment
-'AxisFit.Reader.read' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking GridDecode
 'AxisFit.Reader.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking PartialMoves
-'Transport.swap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking Prescription
 'Transport.occurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.prescribe' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RouteDecode
-'Transport.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RankRoutes
-'Transport.decode_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Transport.rank_from_routes' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking MatchedMoves
 'Transport.match_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -134,6 +117,13 @@ Checking MatchedMoves
 Checking PlaneSquare
 'Transport.Walk.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.Window.expected' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RouteDecode
+'Transport.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RankRoutes
+'Transport.decode_tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Transport.rank_from_routes' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking PointSupply
 'Transport.from_largest' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -144,9 +134,6 @@ Checking CircuitClean
 'Transport.extracts_of_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.room_for_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.digit_room' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking SourceDistance
-'Transport.source_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking GridExchange
 'Transport.travel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -186,14 +173,8 @@ Checking SliceDigits
 'Transport.Digits.limited' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.SliceSpec.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking SliceDecode
-'Transport.SliceSpec.extracts' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Transport.decode_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RankSlices
-'Transport.rank_from_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking LinearUpdates
+'Shortening.Update.pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Shortening.Update.exact_length' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Shortening.Update.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
 
@@ -215,8 +196,119 @@ Checking Network
 'Shortening.Network.extend' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking NetworkLayout
+'Transport.through_rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Shortening.Network.Blueprint.layout' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Shortening.Network.Blueprint.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UBlueprint
+'HardRank.Split.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RankEquations
+'DistanceRank.equations_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceRank.equation_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceRank.field_size_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UElim
+'HardRank.Elim.projects' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking USolve
+'HardRank.Elim.solve_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UBits
+'HardRank.V.bits_injective' depends on axioms: [propext]
+'HardRank.V.word_inj' depends on axioms: [propext]
+'HardRank.Prog.output_le' depends on axioms: [propext, Quot.sound]
+
+Checking UTime
+'HardRank.Can.pull' depends on axioms: [propext, Quot.sound]
+'HardRank.NatCan.inc' depends on axioms: [propext, Quot.sound]
+
+Checking ULoop
+'HardRank.Can.iterate' depends on axioms: [propext, Quot.sound]
+'HardRank.Can.casesZero' depends on axioms: [propext, Quot.sound]
+
+Checking UNat
+'HardRank.NatCan.mul' depends on axioms: [propext, Quot.sound]
+'HardRank.NatCan.powOfBound' depends on axioms: [propext, Quot.sound]
+
+Checking UTable
+'HardRank.Can.tab' depends on axioms: [propext, Quot.sound]
+'HardRank.Can.tab_get' depends on axioms: [propext, Quot.sound]
+
+Checking USearch
+'HardRank.NatCan.searchSmall' depends on axioms: [propext, Quot.sound]
+'HardRank.NatCan.div' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UQuant
+'HardRank.Test.allFin' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UField
+'HardRank.FieldOps.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Vector.get' depends on axioms: [propext, Quot.sound]
+
+Checking UFixed
+'HardRank.FieldOps.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.FieldOps.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UDigits
+'HardRank.Numbering.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.can_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.select' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UMatrix
+'HardRank.Mat.iterate' depends on axioms: [propext, Quot.sound]
+'HardRank.Elem.sumCases' depends on axioms: [propext, Quot.sound]
+
+Checking UProject
+'HardRank.FieldOps.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UOrder
+'HardRank.Vector.asElem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Test.forallEnum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UCoord
+'HardRank.FieldOps.coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.FieldOps.applyCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UCanSolve
+'HardRank.FieldOps.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UTrim
+'HardRank.can_trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UInverse
+'HardRank.liftImage_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.MapCan.out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.MapCan.ker' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UCompare
+'HardRank.pad_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.MapCan.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UParity
+'HardRank.Fibers.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UCompact
+'HardRank.Pack.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Selectors.nth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UOrbit
+'HardRank.Orbit.exists_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UCompanion
+'HardRank.Orbit.Full.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Orbit.Full.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UFindCycle
+'HardRank.Orbit.can_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Orbit.find_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UTransfer
+'HardRank.Orbit.uniform_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UKernel
+'HardRank.Elim.basis_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Elim.can_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking UpdatePlan
 'Shortening.plan_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -233,21 +325,9 @@ Checking ShortStage
 Checking Schedule
 'Shortening.Stage.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking Recode
-'Transport.Recode.consistent' does not depend on any axioms
-'Transport.Recode.clean' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking LiftField
 'Transport.extended' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Transport.put_range' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking LiftSystem
-'Transport.LocalSystem.conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Transport.LocalSystem.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Transport.LocalSystem.count' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking LiftDecode
-'Transport.LocalSystem.extracts' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking Substitute
 'Outer.substitute_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -342,6 +422,15 @@ Checking FiniteReduction
 'Outer.finite_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Outer.rank_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 
+Checking UProblem
+'HardRank.source_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.dense_inj' depends on axioms: [propext, Quot.sound]
+'HardRank.explicit_of_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UPrint
+'HardRank.Elim.print_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Elim.can_print' depends on axioms: [propext, Classical.choice, Quot.sound]
+
 Checking BaseBounds
 'Outer.Parameters.lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Outer.Parameters.jet_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -388,247 +477,10 @@ Checking PolynomialGap
 'Outer.Parameters.from_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Outer.Parameters.polynomial_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking ClauseQueries
-'Outer.shared_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Address.lookup_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking CommonTests
-'Outer.Address.shared_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking Templates
-'Outer.Template.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Template.size_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking TemplateRecode
-'CrossField.Data.common' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CrossField.Data.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking TemplateOuter
-'Outer.common_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking CommonRound
-'Outer.Template.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking CommonSchedule
-'Outer.Template.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking CommonConstruction
-'Outer.family_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Parameters.Scale.common' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ColumnMasks
-'Outer.Template.mask' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.columns_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking OneSpace
-'Outer.universal_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.universal_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking SumPath
-'Outer.Routing.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking LinearPaths
-'Outer.Routing.fixedPath' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking PathRank
-'Outer.Routing.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.restrict_back' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.rank_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking LiteralMask
-'Outer.Routing.wide_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.literal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ScaleSearch
-'Outer.Parameters.index_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Parameters.nextPrime_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Parameters.search' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ScaleDegree
-'Outer.Parameters.Scale.degree_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Parameters.Scale.loss_absorbed' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking GapSlack
-'Outer.Routing.explicit_size' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.with_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking MaskSize
-'Outer.Routing.padding' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.polynomial' depends on axioms: [propext, Quot.sound]
-'Outer.Routing.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ProjectionGap
-'Outer.Routing.projections' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking Linearized
-'Outer.Penalty.apply_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.small_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RankPenalty
-'Outer.Penalty.from_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.rank_code' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking SystematicBlock
-'Outer.Penalty.same' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.systematic' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking Violation
-'Outer.Penalty.on_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.basis_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking BasisSelection
-'Outer.Penalty.choose_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.direct_of_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking DirectBasis
-'Outer.Penalty.direct_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking BitProjection
-'Outer.Penalty.wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.boolean_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking RoundSide
-'Outer.Routing.repeat_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Routing.round_power' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking DyadicBasis
-'Outer.Penalty.dyadic_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.dyadic_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking TowerSteps
-'Outer.Penalty.initial_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.carry_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Penalty.quadratic_even' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking SignedCircuit
-'Outer.Circuit.Graph.rewire' depends on axioms: [propext, Quot.sound]
-'Outer.Circuit.edge_eq' does not depend on any axioms
-
-Checking RankCircuits
-'Outer.Circuit.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Circuit.polynomial_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking ClauseList
-'Outer.Input.length' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Input.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking BasisPrinter
-'Outer.Input.scan_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Input.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Outer.Input.printer' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking Unpacked
-'Outer.explicit_promise' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UBits
-'HardRank.V.bits_injective' depends on axioms: [propext]
-'HardRank.V.word_inj' depends on axioms: [propext]
-'HardRank.Prog.output_le' depends on axioms: [propext, Quot.sound]
-
-Checking UTime
-'HardRank.Can.pull' depends on axioms: [propext, Quot.sound]
-'HardRank.NatCan.inc' depends on axioms: [propext, Quot.sound]
-
-Checking ULoop
-'HardRank.Can.iterate' depends on axioms: [propext, Quot.sound]
-'HardRank.Can.casesZero' depends on axioms: [propext, Quot.sound]
-
-Checking UNat
-'HardRank.NatCan.mul' depends on axioms: [propext, Quot.sound]
-'HardRank.NatCan.powOfBound' depends on axioms: [propext, Quot.sound]
-
-Checking USearch
-'HardRank.NatCan.searchSmall' depends on axioms: [propext, Quot.sound]
-'HardRank.NatCan.div' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UQuant
-'HardRank.Test.allFin' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UTable
-'HardRank.Can.tab' depends on axioms: [propext, Quot.sound]
-'HardRank.Can.tab_get' depends on axioms: [propext, Quot.sound]
-
-Checking UClaim
-'HardRank.source_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.target_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.advice' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UApply
-'HardRank.tables' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UScale
-'HardRank.Test.prime' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.scalars' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UProblem
-'HardRank.dense_inj' depends on axioms: [propext, Quot.sound]
-'HardRank.explicit_of_can' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UField
-'HardRank.FieldOps.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Vector.get' depends on axioms: [propext, Quot.sound]
-
-Checking UFixed
-'HardRank.FieldOps.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.FieldOps.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UDigits
-'HardRank.Numbering.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.can_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.select' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UOrbit
-'HardRank.Orbit.exists_full' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UCompanion
-'HardRank.Orbit.Full.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Orbit.Full.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UFindCycle
-'HardRank.Orbit.can_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Orbit.find_full' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UMatrix
-'HardRank.Mat.iterate' depends on axioms: [propext, Quot.sound]
-'HardRank.Elem.sumCases' depends on axioms: [propext, Quot.sound]
-
-Checking UTransfer
-'HardRank.Orbit.uniform_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UElim
-'HardRank.Elim.projects' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UProject
-'HardRank.FieldOps.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UCompact
-'HardRank.Pack.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Selectors.nth' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UKernel
-'HardRank.Elim.basis_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Elim.can_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UPrint
-'HardRank.Elim.print_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Elim.can_print' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking UDistance
 'HardRank.CheckInput.data_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.CheckInput.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.of_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UOrder
-'HardRank.Vector.asElem' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Test.forallEnum' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UParity
-'HardRank.Fibers.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking UCheckTable
 'HardRank.Fibers.Effective.checks' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -636,16 +488,22 @@ Checking UCheckTable
 Checking UDeck
 'HardRank.Readable.final' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checking UFinish
-'HardRank.explicit_of_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UCoord
-'HardRank.FieldOps.coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.FieldOps.applyCoeff' depends on axioms: [propext, Classical.choice, Quot.sound]
-
 Checking UStore
 'HardRank.Deck.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.Small.deck' depends on axioms: [propext]
+
+Checking UObserve
+'HardRank.can_observe' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking USeparate
+'HardRank.Factor.adapted_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.Factor.adapted_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UFactor
+'HardRank.Factor.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UFactorCan
+'HardRank.Factor.can_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking USerialize
 'HardRank.Readable.store' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -659,6 +517,22 @@ Checking ULast
 'HardRank.stages' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.last' depends on axioms: [propext, Classical.choice, Quot.sound]
 
+Checking ScaleSearch
+'Outer.Parameters.index_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Parameters.nextPrime_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Parameters.search' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UScale
+'HardRank.Test.prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.scalars' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ScaleDegree
+'Outer.Parameters.Scale.degree_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Parameters.Scale.loss_absorbed' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UFinish
+'HardRank.explicit_of_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+
 Checking URun
 'HardRank.run' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.rank_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -668,40 +542,6 @@ Checking UPrime
 
 Checking UMain
 'HardRank.main_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking USolve
-'HardRank.Elim.solve_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UCanSolve
-'HardRank.FieldOps.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UInverse
-'HardRank.liftImage_on' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.MapCan.out' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.MapCan.ker' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UCompare
-'HardRank.pad_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.MapCan.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking USeparate
-'HardRank.Factor.adapted_one' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HardRank.Factor.adapted_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UFactor
-'HardRank.Factor.last' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UFactorCan
-'HardRank.Factor.can_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UTrim
-'HardRank.can_trim' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UObserve
-'HardRank.can_observe' depends on axioms: [propext, Classical.choice, Quot.sound]
-
-Checking UBlueprint
-'HardRank.Split.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Checking URule
 'HardRank.Deck.newTest' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -876,3 +716,177 @@ Checking UMachine
 'HardRank.Budget.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HardRank.dense_unique' depends on axioms: [propext, Quot.sound]
 'HardRank.Named.machine_rank_one_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ClauseQueries
+'Outer.shared_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Address.lookup_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking CommonTests
+'Outer.Address.shared_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking Templates
+'Outer.Template.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Template.size_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking TemplateRecode
+'CrossField.Data.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CrossField.Data.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking TemplateOuter
+'Outer.common_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking CommonRound
+'Outer.Template.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking CommonSchedule
+'Outer.Template.sequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking CommonConstruction
+'Outer.family_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Parameters.Scale.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ColumnMasks
+'Outer.Template.mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.columns_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking OneSpace
+'Outer.universal_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.universal_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SumPath
+'Outer.Routing.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking LinearPaths
+'Outer.Routing.fixedPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.ambient' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking PathRank
+'Outer.Routing.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.restrict_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.rank_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking LiteralMask
+'Outer.Routing.wide_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.literal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking GapSlack
+'Outer.Routing.explicit_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.with_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking MaskSize
+'Outer.Routing.padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.polynomial' depends on axioms: [propext, Quot.sound]
+'Outer.Routing.preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ProjectionGap
+'Outer.Routing.projections' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking Linearized
+'Outer.Penalty.apply_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.small_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RankPenalty
+'Outer.Penalty.from_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.rank_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SystematicBlock
+'Outer.Penalty.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.systematic' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking Violation
+'Outer.Penalty.on_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.basis_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking BasisSelection
+'Outer.Penalty.choose_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.direct_of_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking DirectBasis
+'Outer.Penalty.direct_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking BitProjection
+'Outer.Penalty.wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.boolean_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RoundSide
+'Outer.Routing.repeat_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Routing.round_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking DyadicBasis
+'Outer.Penalty.dyadic_basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.dyadic_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ClauseList
+'Outer.Input.length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Input.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking BasisPrinter
+'Outer.Input.scan_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Input.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Input.printer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking ColumnTests
+'DistanceRank.support_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceRank.folded_design' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking FoldedVariants
+'FoldedRank.tall_bound' depends on axioms: [propext, Quot.sound]
+'FoldedRank.averaging' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FoldedRank.locator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DistanceRank.atPoint_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking Recode
+'Transport.Recode.consistent' does not depend on any axioms
+'Transport.Recode.clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking LiftSystem
+'Transport.LocalSystem.conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Transport.LocalSystem.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Transport.LocalSystem.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SourceDistance
+'Transport.source_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SliceDecode
+'Transport.SliceSpec.extracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Transport.decode_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking LiftDecode
+'Transport.LocalSystem.extracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking PolarDual
+'Jet.trim_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Jet.scale_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking SignedCircuit
+'Outer.Circuit.Graph.rewire' depends on axioms: [propext, Quot.sound]
+'Outer.Circuit.edge_eq' does not depend on any axioms
+
+Checking RankCircuits
+'Outer.Circuit.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Circuit.polynomial_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking RankSlices
+'Transport.rank_from_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking TowerSteps
+'Outer.Penalty.initial_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.carry_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Outer.Penalty.quadratic_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking Unpacked
+'Outer.explicit_promise' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UClaim
+'HardRank.target_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.advice' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UApply
+'HardRank.tables' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardRank.compose' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checking UOptimal
+'HardRank.Factor.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]

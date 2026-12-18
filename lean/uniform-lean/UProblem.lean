@@ -1,9 +1,72 @@
-import UClaim
+import FiniteReduction
 import UTable
 
 namespace HardRank
 open DistanceRank
 noncomputable section
+
+/- Incidence vectors. The index order is shared with the separate
+   one-bit projection theorem. -/
+open Outer.Penalty
+
+/-- Left index varies slowest. -/
+def times {A B : Type} {m n : ℕ} (e : A ≃ Fin m) (f : B ≃ Fin n) :
+    A × B ≃ Fin (m*n) := (Equiv.prodCongr e f).trans finProdFinEquiv
+
+theorem times_val {A B : Type} {m n : ℕ} (e : A ≃ Fin m) (f : B ≃ Fin n) (a : A) (b : B) :
+    (times e f (a,b)).val = (e a).val*n+(f b).val := by
+  change (f b).val + n*(e a).val = _
+  rw [Nat.mul_comm, Nat.add_comm]
+
+def clauseCount (s : ℕ) := s * (s * (s * (2 * (2 * 2))))
+
+def bitOrder (s : ℕ) : Bit s ≃ Fin (clauseCount s) :=
+  let e := Equiv.refl (Fin s)
+  let b := finTwoEquiv.symm
+  times e (times e (times e (times b (times b b))))
+
+theorem clauseCount_eq (s : ℕ) : clauseCount s = 8*s^3 := by
+  unfold clauseCount; ring
+
+def flatten {A : Type} {n : ℕ} (e : A ≃ Fin n) (f : A → Bool) : List Bool :=
+  List.ofFn fun i => f (e.symm i)
+
+theorem flatten_inj {A : Type} {n : ℕ} {e : A ≃ Fin n} {f g : A → Bool}
+    (h : flatten e f = flatten e g) : f = g := by
+  have hh := List.ofFn_inj.mp h
+  funext i
+  simpa using congrFun hh (e i)
+
+structure Instance where
+  vars : ℕ
+  clauses : Bit vars → Bool
+
+def Sat (z : Instance) : Prop :=
+  ∃ x : Fin z.vars → Bool, ∀ i j k a b c, z.clauses (i,j,k,a,b,c) = true →
+    x i = a ∨ x j = b ∨ x k = c
+
+def source (z : Instance) : V :=
+  .pair (.num z.vars) (V.word (flatten (bitOrder z.vars) z.clauses))
+
+theorem source_inj : Function.Injective source := by
+  rintro ⟨s,X⟩ ⟨t,Y⟩ h
+  simp only [source,V.pair.injEq,V.num.injEq] at h
+  obtain ⟨rfl,h⟩ := h
+  rw [flatten_inj (V.word_inj h)]
+
+theorem source_size (z : Instance) :
+    z.vars + 5 + 24*z.vars^3 ≤ (source z).weight ∧
+    (source z).weight ≤ z.vars + 5 + 32*z.vars^3 := by
+  have h := V.word_size (flatten (bitOrder z.vars) z.clauses)
+  have l : (flatten (bitOrder z.vars) z.clauses).length = 8*z.vars^3 :=
+    List.length_ofFn.trans (clauseCount_eq _)
+  rw [l] at h
+  simp only [source,V.weight_pair,V.weight_num]
+  omega
+
+def feed (z : Instance) : List V :=
+  (flatten (bitOrder z.vars) z.clauses).map V.bit
+
 variable {F : Type} {n d w : ℕ}
 
 theorem V.tab_inj {f g : Fin d → V} (h : V.tab f = V.tab g) : f = g :=
@@ -76,10 +139,6 @@ def Original : Prop :=
   ∀ (F : Type) [Field F] [Finite F] (w : ℕ) (enc : F ↪ (Fin w → Bool))
     (ε : ℝ), 0 < ε → ε < 1 → Explicit enc ε
 
-def Stronger : Prop :=
-  ∀ (F : Type) [Field F] [Finite F] (w : ℕ) (enc : F ↪ (Fin w → Bool))
-    (ε : ℝ), 0 < ε → ε < 1 → Uniform enc ε
-
 theorem solves_of_sep {z : Instance} {ε : ℝ} (hu : ε < 1)
     {B : Fin d → Square F n} (hn : 1 < n) (hd : 0 < d) (hi : LinearIndependent F B)
     (hs : Outer.Separates (Submodule.span F (Set.range B)) ε (Sat z)) : Solves ε z B := by
@@ -103,5 +162,6 @@ theorem explicit_of_can {enc : F ↪ (Fin w → Bool)} {ε : ℝ}
 
 end
 end HardRank
+#print axioms HardRank.source_inj
 #print axioms HardRank.dense_inj
 #print axioms HardRank.explicit_of_can

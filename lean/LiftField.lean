@@ -1,4 +1,4 @@
-import Recode
+import Schedule
 open Module TableCode Shortening Finset
 open scoped Classical BigOperators
 noncomputable section
@@ -33,6 +33,19 @@ def checks : Checks I A J D where
 
 theorem passing (i : I) (a : A) : L.checks.allowed i a ↔ L.valid i a :=
   ⟨fun h => h _ rfl,fun h _ he => (show _ = L.valid i from he).symm ▸ h⟩
+
+def measure (i : I) (p : Fin N) :=
+  Classical.choose ((Classical.choose_spec (L.tests i)).1 p)
+def relation (i : I) (p : Fin N) :=
+  Classical.choose (Classical.choose_spec ((Classical.choose_spec (L.tests i)).1 p))
+
+theorem valid_iff (i : I) (x : A) : L.valid i x ↔
+    ∀ p, L.relation i p (L.measure i p x) := by
+  rw [(Classical.choose_spec (L.tests i)).2 x]
+  apply forall_congr'
+  intro p
+  exact (congrFun (Classical.choose_spec (Classical.choose_spec
+    ((Classical.choose_spec (L.tests i)).1 p))) x).to_iff
 
 end LocalSystem
 

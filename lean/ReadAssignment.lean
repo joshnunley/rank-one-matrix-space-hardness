@@ -120,3 +120,21 @@ theorem read (g : Cube K n → Fin m → K)
 #print axioms read
 end Reader
 end AxisFit
+
+/- The uniform construction and the optional projection construction
+   use the same signed clause indices. -/
+namespace Outer
+namespace Penalty
+abbrev Bit (s : ℕ) := Fin s × Fin s × Fin s × Bool × Bool × Bool
+end Penalty
+namespace Input
+open Penalty
+variable {s : ℕ}
+
+def fresh (s : ℕ) (b : Bool) : Bit (s+1) := (0,0,0,b,b,b)
+
+def sat (x : Fin s → Bool) : Bit s → Prop
+  | (i,j,k,u,v,w) => x i = u ∨ x j = v ∨ x k = w
+
+end Input
+end Outer

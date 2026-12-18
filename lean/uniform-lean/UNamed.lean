@@ -1,5 +1,4 @@
 import UOriginal
-import ClauseList
 
 /- Clause lists with arbitrary finite bit strings as identifiers. Each row
    is empty or has three slots. Shorter nonempty rows can repeat literals.

@@ -1,5 +1,6 @@
 import UDeck
 import UScale
+import ScaleDegree
 
 namespace HardRank
 open Outer.Parameters Shortening

@@ -1,4 +1,5 @@
 import LiftField
+import Recode
 open Module TableCode Shortening Finset
 open scoped Classical BigOperators
 noncomputable section
@@ -6,19 +7,6 @@ namespace Transport.LocalSystem
 variable {T Q I A J D ι : Type} [Field T] [Field Q] [AddCommGroup A] [Module T A]
   [AddCommGroup D] [Module T D] [Fintype ι] {N : ℕ}
   (L : LocalSystem T I A J D N) (φ : T →+* Q) (b : Basis ι T A) (u : D →ₗ[T] (ι → T))
-
-def measure (i : I) (p : Fin N) :=
-  Classical.choose ((Classical.choose_spec (L.tests i)).1 p)
-def relation (i : I) (p : Fin N) :=
-  Classical.choose (Classical.choose_spec ((Classical.choose_spec (L.tests i)).1 p))
-
-theorem valid_iff (i : I) (x : A) : L.valid i x ↔
-    ∀ p, L.relation i p (L.measure i p x) := by
-  rw [(Classical.choose_spec (L.tests i)).2 x]
-  apply forall_congr'
-  intro p
-  exact (congrFun (Classical.choose_spec (Classical.choose_spec
-    ((Classical.choose_spec (L.tests i)).1 p))) x).to_iff
 
 abbrev TestIndex (ι : Type) (N : ℕ) := ι ⊕ Fin N
 

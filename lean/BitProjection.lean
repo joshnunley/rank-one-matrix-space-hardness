@@ -8,7 +8,6 @@ variable {E F : Type} [Field E] [Field F] {n m r : ℕ}
 open AxisFit Routing
 variable {s w : ℕ}
 
-abbrev Bit (s : ℕ) := Fin s × Fin s × Fin s × Bool × Bool × Bool
 def formula (X : Bit s → Bool) : ClauseSet (Fin s) :=
   fun i j k a b c => X (i,j,k,a,b,c) = true
 

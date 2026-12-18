@@ -1,14 +1,14 @@
 # Near-linear hardness for the rank-one problem in matrix spaces over finite fields
 
-**Joshua Nunley** · Research preprint · 18 December 2026 · v0.1.0
+**Joshua Nunley** · Research preprint · 18 December 2026 · v0.2.0
 
-**Abstract.** Fix a finite field and $0<\epsilon<1$. Given a basis of a nonzero space of $N$ by $N$ matrices, it is NP-hard to distinguish a rank-one member from minimum nonzero rank greater than $N^{1-\epsilon}$. The transfer from code distance preserves the side length and loses only a logarithmic factor in the gap. It uses a folded Wronskian to control the support of a low-rank matrix. We give a short proof using the distance theorem of Hair and Sahai. A separate Lean 4 proof constructs the needed code directly from 3-SAT and verifies the reduction through a polynomial-time finite machine.
+**Abstract.** Fix a finite field and $0<\epsilon<1$. Given a basis of a nonzero space of $N$ by $N$ matrices, it is NP-hard to distinguish a rank-one member from minimum nonzero rank greater than $N^{1-\epsilon}$. Our reduction from code distance preserves the side length. A short codeword selects few enough columns to share a common factor. A folded Wronskian bounds the number of positions a low-dimensional column space can occupy. The resulting gap loss is at most logarithmic. We give a short proof using Hair and Sahai's distance theorem and a Lean 4 proof that builds the code directly from 3-SAT.
 
-**AI disclosure.** OpenAI Codex contributed substantially to the mathematical reasoning, proof development, code, Lean formalization and writing. Fresh-context AI review is part of the release process. Independent human verification and peer review are outstanding. See [the contribution record](https://github.com/joshnunley/rank-one-matrix-space-hardness/blob/v0.1.0/AI_USE.md).
+**AI disclosure.** OpenAI Codex contributed substantially to the mathematics, proofs, code, Lean formalization and writing. A separate Codex session reviewed this version. See the [contribution and review record](https://github.com/joshnunley/rank-one-matrix-space-hardness/blob/v0.2.0/AI_USE.md). Independent human verification and peer review remain open.
 
 ## 1. The rank-one promise
 
-A diagonal embedding converts Hamming weight to matrix rank exactly. This misses the target when a YES word can have weight much larger than one but a YES matrix must have rank one. Here a short word selects the active columns of a matrix. All selected columns can use a single polynomial. The converse uses a folded Wronskian to count how many blocks of roots a low-dimensional space of polynomials can meet.
+Putting a codeword on a diagonal turns weight $T$ into rank $T$. We want rank **one** even when $T$ grows. Instead, use the word as the right factor of an outer product. We can constrain the columns separately because every row of the product is already a codeword.
 
 **Theorem 1.** Fix a finite field $F$ and a real $0<\epsilon<1$. There is a deterministic polynomial-time map from 3-SAT to independent bases of nonzero linear subspaces $L\subseteq F^{N\times N}$, with $N>1$, satisfying
 $$
@@ -21,281 +21,133 @@ $$
 $$
 Thus distinguishing these cases is NP-hard. Rank is taken over the base field. The exponent measures the matrix side. Running time is measured in input bits, and the machine writes every basis entry.
 
-Guruswami, Ren and Tang established constant-gap NP-hardness for this promise over every fixed finite field. Their results with growing gaps use additional assumptions. Here even $N^{0.99}$ is an allowed threshold under the usual reduction from 3-SAT. Hair and Sahai's earlier rank result in their witness encryption preprint concerns another regime of primes and gaps. We use the minimum-distance construction of their December preprint and the folded Wronskian method of Guruswami and Kopparty. The contribution is the transfer to the rank-one promise and an end-to-end formal reduction.
+Guruswami, Ren and Tang established constant-gap NP-hardness for this promise over every fixed finite field. Their results with growing gaps use additional assumptions. Here even $N^{0.99}$ is an allowed threshold under the usual reduction from 3-SAT. Hair and Sahai's earlier rank result in their witness encryption preprint concerns another regime of primes and gaps. We use the minimum-distance construction of their December preprint and the folded Wronskian method of Guruswami and Kopparty. The contribution is the transfer to the rank-one promise and the end-to-end formal reduction.
 
-Sections 2 and 3 give a short proof using the distance theorem as a cited result. Section 4 states what the finite machine actually does. The appendix is a guide to the separate Lean proof of the source step, where no code-hardness theorem is assumed.
+**Two routes to the distance gap.** Sections 2 and 3 use Hair and Sahai's theorem as a black box. Sections 4 and 5 describe the direct formalization, including an optimal sequence of rank-one updates inside the reduction. The companion `paper/guide.md` gives the full parameter choices and a map to the Lean files.
 
 ## 2. Encoding distance by rank
 
-**Lemma 2.** Let $C\subseteq F^n$ be a linear code specified by parity checks, $n\ge2$, $1\le T\le n$ and $D=\lceil\log_{|F|}(n^2+1)\rceil$. In deterministic polynomial time one can construct a linear space of $n$ by $n$ matrices with the following properties.
+**Lemma 2.** Fix $F$. Let $C\subseteq F^n$ be given by dense parity checks, $n\ge2$. Take an integer $1\le T\le n$ and put $D=\lceil\log_{|F|}(n^2+1)\rceil$. In deterministic time polynomial in $n$ and the check description one can construct a linear space of $n$ by $n$ matrices with the following properties.
 
 * A nonzero word in $C$ of weight at most $T$ yields a matrix of rank one.
 * Every nonzero matrix of rank $r$ in the space yields a nonzero word of $C$ of weight at most $2DTr$.
 
-**Construction.** Let $E$ be the degree-$D$ extension of $F$, and choose $\gamma\in E^*$ of order at least $n^2$. Put
-$$
-             b=\left\lfloor\frac{n-1}{D T}\right\rfloor.
-$$
-For $M\in F^{n\times n}$ let $p_i(X)=\sum_{j=0}^{n-1}M_{ji}X^j$. Impose the linear constraints
-$$
- \begin{aligned}
-            M_{j,*}&\in C &&(0\le j<n),\\
-        p_i(\gamma^{bi+a})&=0 &&(0\le i<n,\ 0\le a<b).
- \end{aligned}
-$$
-Write each extension-field equality in base-field coordinates. The blocks of $b$ evaluation points are disjoint. If $b=0$ the second family is empty.
+### One shared factor
 
-Given a nonzero word $v\in C$ of weight at most $T$, take the product $P$ of the minimal polynomials over $F$ of all points in its occupied blocks. Repetition is harmless. Each degree is at most $D$, so $\deg P\le T bD\le n-1$. Take $M$ to be its nonzero coefficient column times $v^\top$. This gives rank one. The right factor is exactly the original word.
+Let $V=F^n$ and let $K_i\le V$ be the permitted space for column $i$. Write $e_i$ for the $i$th coordinate vector. The entire construction is the intersection
+$$
+ L=(V\otimes C)\ \cap\ \bigoplus_{i=0}^{n-1} K_i\otimes F e_i.
+$$
+The first space requires every row to belong to $C$. The second tests each column separately.
 
-For a fixed $F$, the extension size is at most $|F|(n^2+1)$. One can enumerate monic polynomials to find an irreducible one of degree $D$ by trial division, and then enumerate elements and check orders. Form the linear constraints and use elimination if a basis is needed. All steps are polynomial in $n$ and the input length.
+If $0\ne v\in C$ has support $S$, a matrix $uv^\top$ belongs to $L$ exactly when $u$ belongs to every $K_i$ for $i\in S$. In particular a nonzero $u$ exists whenever
+$$
+                      \sum_{i\in S}\operatorname{codim} K_i<n .
+$$
+Stack defining equations for the indicated spaces and apply rank-nullity. This argument also works for any matrix height in place of $n$.
 
-### A seven-coordinate example
+In the other direction, let $U$ be the column space of $M\in L$. An occupied column $i$ gives a nonzero vector in $U\cap K_i$. Thus bounding the number of $K_i$ that $U$ meets nontrivially bounds the weight of **every row**. This geometric test is exact for the column conditions alone. Given any such $U$, choose one nonzero vector in each desired intersection and put zero elsewhere. The resulting matrix has rank at most $\dim U$. Its rows need not belong to a prescribed code.
 
-For a transparent illustration of the polynomial identities, use rational numbers, $\gamma=2$, $n=7$ and $T=3$. Then $b=2$. Suppose the code contains
-$$
-                    v=(0,1,0,1,0,1,0).
-$$
-Its nonzero entries are in positions 2, 4 and 6 when counting from one. Give position 1 the pair $1,2$, position 2 the pair $4,8$, and so on. A suitable polynomial is
-$$
-              P(X)=(X-4)(X-8)(X-64)(X-128)(X-1024)(X-2048).
-$$
-Its seven coefficients form a column $u$. The matrix has columns
-$$
-                       [\,0\quad u\quad 0\quad u\quad 0\quad u\quad 0\,].
-$$
-Each row is a multiple of $v$. Each nonzero column vanishes at its own two evaluation points. The three identical columns give rank one. Putting $v$ on a diagonal gives rank three.
+### The choice of column spaces
 
-The construction gives the solver **only the rules** for the allowed matrices, without revealing $v$, $P$ or the three positions. Any rank-one solution uses multiples of a single polynomial of degree at most six. Four occupied positions would force eight distinct roots, so at most three positions can be occupied. The determinant below extends this reasoning to several independent columns.
-
-### Counting occupied columns
-
-Suppose $M\ne0$ has rank $r$, and let $s$ be the number of its nonzero columns. A nonzero row gives a codeword of weight at most $s$. We show
+Let $E/F$ have degree $D$ and choose $\gamma\in E^*$ of order at least $n^2$. Read $u$ as the polynomial $p_u(X)=\sum_{j=0}^{n-1}u_jX^j$. Put
 $$
-                       s\le 2DTr.
+ b=\left\lfloor\frac{n-1}{DT}\right\rfloor,\qquad
+ K_i=\{u:p_u(\gamma^{bi+a})=0\ \text{for }0\le a<b\}.
 $$
+Each block costs at most $bD$ base-field equations. For $|S|\le T$ their total cost is at most $TbD\le n-1$. This proves the first assertion with the original word as right factor. When $b=0$ all column tests are empty.
 
-If $r>b$, then $r\ge b+1\ge n/(DT)$, which suffices. Otherwise choose a basis $f_1,\ldots,f_r$ of the column polynomials over $E$, with distinct degrees, by elimination. Consider the determinant
-$$
-                 W(X)=\det\big(f_j(\gamma^a X)\big)_{
-                            0\le a<r,\ 1\le j\le r}.
-$$
-Its coefficient at degree $\sum_j\deg f_j$ is a product of nonzero leading coefficients and a Vandermonde determinant at the distinct points $\gamma^{\deg f_j}$. Hence $W$ is nonzero of degree at most $r(n-1)$.
+For fixed $F$, the extension has size at most $|F|(n^2+1)$. Enumerate monic polynomials of degree $D$ and use trial division to find an irreducible one. Enumerate field elements to find a suitable $\gamma$. Both searches, expansion into base-field coordinates and elimination take polynomial time.
 
-For a nonzero column $p_i$, its coordinates in the basis give a fixed nontrivial dependence of these evaluated columns at $X=\gamma^{bi+c}$ for **every** $0\le c\le b-r$. Indeed all $r$ consecutive values of $p_i$ then vanish. Distinct blocks and starts give distinct roots. Thus
-$$
-                 s(b-r+1)\le r(n-1),\qquad
-                 s(b+1)\le r(n-1+s)\le r(2n-1).
-$$
-Since $b+1\ge n/(DT)$ this proves the claim. In particular the support of the codeword can be recovered by taking any nonzero row.
+### Counting the intersections
 
-The same proof works after extending scalars. Use a common extension containing $\gamma$ and the new coefficients. The coordinate constraints still imply vanishing there. A nonzero word supported in a set of $s$ positions over an extension gives one on those positions over $F$ by solving the restricted homogeneous system over $F$.
+Let $U$ have dimension $r>0$ and meet $s$ of the $K_i$ nontrivially. Choose an echelon basis of polynomials $f_j=X^{d_j}g_j$ with distinct lowest exponents $d_j$ and $g_j(0)=1$. The folded Wronskian with the column factors $X^{d_j}$ removed is
+$$
+ W(X)=\det\big((\gamma^{d_j})^a\,g_j(\gamma^a X)\big)_{0\le a<r,\ 1\le j\le r}.
+$$
+At zero this is a Vandermonde determinant on distinct powers of $\gamma$. Thus $W$ is nonzero and has degree at most $r(n-1)$.
 
-If the computed space is zero, replace it by the span of the identity. This preserves completeness because a YES word would already have given a nonzero matrix. In the modified output, the second conclusion of Lemma 2 is required only for $r<n$. This is the precise transfer used by the machine. Homogeneous elimination yields an independent basis in either case.
+For each such $i$, some $0\ne\sum_j c_j f_j$ vanishes on the whole block. At a start $x=\gamma^{bi+t}$ with $0\le t\le b-r$, its first $r$ consecutive evaluations vanish. The matrix defining $W(x)$ therefore kills the nonzero vector $(c_jx^{d_j})_j$. Distinct starts give distinct roots, since all exponents lie below $bn\le n^2$. Counting starts, with zero starts for $r>b$, gives
+$$
+ s\max(0,b+1-r)\le r(n-1),\qquad
+ s(b+1)\le r(n-1+s)\le 2rn .
+$$
+Now $b+1\ge n/(DT)$, hence $s\le 2DTr$. Apply this to the column space of a nonzero matrix in $L$ and take any nonzero row. This proves Lemma 2.
+
+The same bound holds over an extension of $F$. Work in a common overfield containing $\gamma$. The expanded equations still imply the evaluation equations. If the restricted parity checks have a nonzero solution over the extension, they have a nonzero solution over $F$ by elimination. Its support may shrink.
+
+### One changed check over the field of 29 elements
+
+Take $n=5$, $T=2$, $\gamma=2$, where $2$ has order $28$. Then $D=1$ and $b=2$. Let $C$ be the kernel of
+$$
+ H_\lambda=\begin{pmatrix}1&1&1&1&1\\0&\lambda&2&3&4\end{pmatrix}.
+$$
+For $\lambda=0$, the word $(1,-1,0,0,0)$ selects the first two blocks. Their four tests on five unknowns leave a common factor. For example,
+$$
+ p_u(X)=(X-1)(X-2)(X-4)(X-8),\qquad u=(6,25,12,14,1)^\top .
+$$
+The matrix $[u,-u,0,0,0]$ has rank one.
+
+For $\lambda=1$, any two check columns are independent. Every nonzero word needs at least three positions. A rank-one matrix would need a single nonzero polynomial of degree at most four with six roots. Rank two is attained. Set the last column to zero. The five rows now live in a two-dimensional code, giving ten free scalars subject to at most eight block equations. A nonzero solution exists and has rank at most two. This example illustrates the mechanism at small size. The script `examples/five.py` checks all 31 nonempty supports.
 
 ## 3. The exponent and the promise
 
-**Proof of Theorem 1.** Apply Hair and Sahai, Theorem 1.6 and Section 8.1, with a fixed rational loss $0<\delta<\epsilon/2$. Their reduction supplies checks for a code of length $n$ and a positive threshold $T$. Satisfiability gives a nonzero word of weight at most $T$. Unsatisfiability forces every nonzero word to have weight greater than $T n^{1-\delta}$. Their integer check matrix can be interpreted over the fixed field in question.
+**Proof of Theorem 1.** Fix a rational $0<\delta<\epsilon/2$. Hair and Sahai, Theorem 1.6 and Section 8.1, supply a code of length $n$ by integer checks and a positive integer threshold $T$. Over the chosen field, satisfiability gives a nonzero word of weight at most $T$. Unsatisfiability forces every nonzero word to have weight greater than $T n^{1-\delta}$.
 
-Take $n$ sufficiently large that $2D\le n^{\epsilon/2}$. Apply Lemma 2 with the identity convention. In the NO case a nonzero matrix of rank $r<n$ now satisfies
+For $1\le T<n$ and $n>1$ large enough that $2D\le n^{\epsilon/2}$, use Lemma 2. A YES instance gives rank one. On a NO instance, every nonzero matrix has rank $r$ satisfying
 $$
-  2DTr > T n^{1-\delta},\qquad
-  r > n^{1-\delta}/(2D) \ge n^{1-\epsilon}.
+ T n^{1-\delta}<2DTr,\qquad r>n^{1-\delta}/(2D)\ge n^{1-\epsilon}.
 $$
-A full-rank matrix meets the strict bound since $n>1$. The printed side $N$ is $n$. On the YES branch the same side suffices, with no tensor powering.
+If $L=0$, output the identity line. This can occur only on a NO instance, and $n>n^{1-\epsilon}$. In both cases print an independent basis on side $N=n$.
 
-There is only a bounded range of exceptional lengths for fixed $F,\epsilon$. On these lengths test all subsets of coordinates for a nonzero supported word by elimination. If $T\ge n$, simply test the code for nonvanishing. In either case output the span of a matrix unit for YES and the identity line for NO on side two. All steps are polynomial in the input length. NP-hardness follows by the NP-completeness of 3-SAT. A solver may behave arbitrarily outside the promise.
+For bounded exceptional lengths, test every subset of at most $T$ coordinates for a nonzero supported word by elimination. For $T\ge n$ test whether the code is nonzero. Print a matrix-unit line for YES or the identity line for NO on side two. These steps take polynomial time for fixed $F,\epsilon$. NP-hardness follows from the NP-completeness of 3-SAT.
 
-**Limits.** The result allows any fixed positive loss in the exponent. It does not settle a specified threshold $N^{1-o(1)}$, impose symmetry or give a practical reduction. The dimension of a printed basis is a separate parameter. No field arithmetic of variable bit cost is hidden in a fixed-field operation.
+**Range of the result.** The loss $\epsilon$ is fixed. The proof gives no specified threshold of the form $N^{1-o(1)}$. The construction allows general square matrices and has very large constants. The basis size is a separate parameter.
 
-For perspective, a simple algorithm already works at the very top of the range. Write $q=|F|$. Given $1\le a<n$, restrict a candidate matrix to the first $a+1$ input coordinates. A rank-one map kills some hyperplane there. Enumerate the $(q^{a+1}-1)/(q-1)$ possible hyperplanes, solving linear equations each time for a nonzero allowed matrix that kills it. Any one found has rank at most $n-a$. Hence this decides rank one versus minimum nonzero rank greater than $n-a$ in $q^{O(a)}\operatorname{poly}(n)$ time on a basis input. This is polynomial when $a=O(\log_q n)$ at fixed $q$. The argument needs only the promise. A found matrix may itself have rank larger than one.
+At the top of the range there is an elementary algorithm. Given $1\le a<n$, a rank-one map kills some hyperplane inside the span of the first $a+1$ coordinate vectors. Enumerate all $(|F|^{a+1}-1)/(|F|-1)$ such hyperplanes and test by elimination whether a nonzero allowed matrix kills one. Any matrix found has rank at most $n-a$. This decides the promise with NO threshold $n-a$ in polynomial time for $a=O(\log_{|F|}n)$.
 
-Thus the exponent is nearly optimal while a wide range of actual thresholds remains open in this comparison. There is no claim here of a tight multiplicative threshold for matrix rank.
+## 4. The finite machine
 
-## 4. The theorem checked on a finite machine
+The entry point is `HardRank.Named.machine_rank_one_gap` in `UMachine.lean`. Fix $F$, any injection of $F$ into $w$ bits, and the loss. There is a **single** machine with a fixed number of stacks and constants $c,k$ chosen before the formula. On every valid encoded instance of bit length $L$, its state after $c(L+1)^k$ ticks is halted, with precisely the output on the data stack and all auxiliary stacks empty. The output decodes uniquely to the side, the positive number of generators and a dense list of independent matrices satisfying Theorem 1.
 
-The entry point is `HardRank.Named.machine_rank_one_gap` in `UMachine.lean`. Fix $F$, any injection of $F$ into $w$ bits, and the loss. There are integers $d,c,k$ and a **single** machine, chosen before the formula, such that on every valid encoded instance of bit length $L$ its state after $c(L+1)^k$ ticks is halted, with precisely the output on the data stack and all auxiliary stacks empty. The output decodes uniquely to the side, the positive number of generators and a dense list of independent matrices satisfying Theorem 1.
+The intermediate language has binary trees, unary numbers, projections, branching and bounded iteration. Its cost charges for data sizes. The verified compiler uses $1+4d$ binary stacks where $d$ is one plus the maximum nested call depth and at most 100 ticks per unit of program cost. A tick can inspect or modify a stack top. The standard simulation of finitely many stacks by tapes and the NP-completeness of 3-SAT are external to the Lean theorem.
 
 ### Source and output
 
-The source has rows with three signed slots. A name in a slot is an arbitrary bit string. A row is either a disjunction or a flagged empty clause, which makes the instance false regardless of its stored slots. Repetition encodes shorter clauses. The list of no clauses is true. For $u$ the number of rows plus total name length across slots, the input length lies between $u$ and $48u+8$.
+The source has rows with three signed slots. Names are arbitrary bit strings. A row is either a disjunction or a flagged empty clause, which makes the instance false regardless of its stored slots. Repetition encodes shorter clauses. The list of no clauses is true. For $u$ the number of rows plus total name length across slots, the input length lies between $u$ and $48u+8$.
 
 The machine uses a temporary variable for each slot. For every ordered pair of occurrences of the same name it adds an implication. Both directions occur, so all copies agree. A spare variable receives contradictory unit clauses if a row is flagged empty. The intermediate instance on $s$ variables is a vector of $8s^3$ bits. A bit at $(i,j,k,\alpha,\beta,\gamma)$ requires $x_i=\alpha$ or $x_j=\beta$ or $x_k=\gamma$ if set. These transformations charge for the names themselves. An integer written in binary is never treated as a free unary workspace bound.
 
 The output tree has a unary side and basis length and the matrices in generator, row and column order, using the fixed field encoding. Equality of two such trees forces equality of both dimensions and all entries by `HardRank.dense_unique`. No test for malformed input strings is needed for this reduction.
 
-### Why existence of a basis is insufficient
+### What the machine builds
 
-A separate circuit construction in the files allows each generator to depend on just one incidence bit after length-dependent preprocessing. The existence of such advice alone gives no uniform algorithm. Here the program sees the formula, builds the actual parity checks, solves the matrix equations by elimination and prints the output. No one-bit restriction is included in the machine theorem.
-
-The intermediate language operates on binary trees with unary numbers, pairing, projections, successor, predecessor, branching, composition and bounded iteration. Programs have no instruction for accessing an arbitrary Lean function. The cost accounts for data sizes. The verified translation uses $1+4d$ binary stacks for a fixed depth $d$ and at most 100 controller ticks per unit of program cost. A tick can test for emptiness, read the top bit, push a bit or pop a bit. A fixed number of stacks can be stored on tapes with the head at each stack top, so the standard Turing-machine interpretation is polynomial. The formal development ends with the stack machine. The standard complexity-theoretic implications are external.
-
-For the small extension in Lemma 2 the formal program searches companion recurrences and checks for a cycle through all $|F|^D-1$ nonzero vectors. An irreducible factor and its root justify the test in the proof. The program need not compute such a root. Field operations on $F$ use fixed finite tables. The polynomial determinant proof uses distinct lowest exponents, factors those monomials out and evaluates the residual determinant at zero. This gives the same Vandermonde argument as the leading-coefficient proof.
-
-## Appendix. Inside the verified distance reduction
-
-The following guide describes the source construction and identifies its proof obligations. It is intended for readers auditing the formal proof alongside Hair and Sahai, Sections 3 through 6 and 8.1. The short proof above needs only their Theorem 1.6. The formal proof establishes the required instance directly, including the quantitative slack, with no premise concerning the correctness of the cited preprint.
-
-A *site* carries a table of coefficients in $F$ indexed by labels over an auxiliary field. A guard forbids a label by forcing its coefficient to zero. To compare two linear measurements at different sites, equate the sums of the coefficients on each pair of corresponding fibers. All these equations are linear in the entries over $F$. A consistent assignment puts a single one at each site. In the converse direction, cancellations are possible, and exact consistency of individual labels cannot be inferred just from the equations.
-
-The starting labels are too long to enumerate. The algorithm represents the system by the dimensions, maps and guards. It repeatedly trades label length for more sites. It only prints the actual parity checks once the total number of entries is polynomial. We reset symbols in the appendix. In particular $T$ now denotes a field and $D$ a width.
-
-
-### A. Parameters
-
-For slack, take $\eta=\epsilon/8$ and fix a positive integer $a$ with $a\eta\ge40$. Only the integer is needed by the algorithm. Given $s$, take the **least** $u\ge20000a$ such that, writing $c=2^u$ and $b=c^2$, one has $b^b\ge s^a$. Take the first primes $p>b^{160}$ and $q>p^c$. Bertrand's postulate gives $p\le b^{161}$ and $q\le p^{c+1}$. Use $T=\mathbb F_p$ for the initial polynomial tests and $Q=\mathbb F_q$ for shortening. The coefficient field $F$ can have an unrelated characteristic.
-
-`ScaleSearch` defines the three searches and verifies them, including $u^4\le2^u$. With $b_0=4^{20000a}$ and $K_0=b_0^{b_0}$, minimality and $(4b)^{4b}\le(b^b)^8$ for $b\ge4$ give
-
+For the formal proof we construct the source checks directly, following Hair and Sahai. At site $i$ a vector $c_i$ over $F$ has an entry for each possible label. Local tests set forbidden entries to zero. An edge comparing measurements $f,g$ at two sites imposes
 $$
- b^b\le(K_0+s^a)^8,\qquad
- p^{(a+14)b}\le (K_0+s^a)^{8\cdot161(a+14)}=:P.
+        \sum_{x:f(x)=z} c_i(x)=\sum_{y:g(y)=z} c_j(y)
+        \quad\text{for every measurement value }z .
 $$
+One consistent label per site gives a word of weight equal to the site count $\tau$. Soundness has to handle cancellation in these sums. The proof recovers a satisfying assignment from any nonzero word of weight at most $\tau n^{1-\epsilon/2}$. The chosen scales also give $2D\le n^{\epsilon/2}$. The strict inequality for the NO case now follows by the calculation in Section 3.
 
-Every search may be made by successive trials including ordinary trial division. Every candidate, including every tested power up to the first success, is polynomially bounded in $s$ for fixed $a$. One need never construct $K_0$ as a separate input. The constant in this argument is far beyond practical sizes.
+Initially the labels are too long to enumerate. The program stores dimensions, linear maps and tests reading at most four field values. Each round shortens the labels at a controlled cost in sites and checks. Only at the final width does the program enumerate the labels, generate the parity checks and solve the matrix equations. A separate result about generators selected by single input bits uses length-dependent advice. The finite-machine theorem proves the dense-basis version.
 
-Use $h=6(ab+1)$, $B=6b^2$, $w_0=Bh+1$, capacity $p^{ab}$ and $L=p^4$. The initial interpolation width is $b^{40}$ and its error allowances are $b^{-70},p^{-8}$. The shortening rounds use width parameter $p^{c-2u^3}$ and error allowance $\mu=p^{-u^3}$. These interpolation counts and real bounds are for soundness only. In particular the algorithm never searches for interpolating relations.
+For Lemma 2 the machine searches companion recurrences whose orbit from the first coordinate vector visits all $|F|^D-1$ nonzero vectors. A root of an irreducible factor justifies the orbit test in the proof. The recurrence itself uses only fixed base-field arithmetic.
 
-For each width $D>(a+8)c$ set $t=\lfloor D/(8a)\rfloor+5$, $d=D-2t$, and replace $D$ by $D'=d+t+4$. `GeometricSteps` checks the integer iteration, $d-t\ge(a+2)c$, $8aD'+D\le8aD$, and its round bound. Starting at $D\le L\le2^{1288u}$ gives $r\le1288u\cdot 8a\le u^2$ rounds. `RoundRoom` checks interpolation room in characteristic $q$. `RoundCost` accounts for the growth of all tables and comparisons and the accumulated error, including $\mu(2\cdot1000(2L+3))^r\le p^{-8}$.
+## 5. An optimal sequence of rank-one updates
 
-Write $\tau$ for the final number of tables and $n$ for the number of entries in them. The bounds used below are
+One step of shortening needs to express a linear map $A$ on a finite-dimensional vector space $V$ as successive maps $I+u\otimes f$, where $(u\otimes f)(z)=f(z)u$. Identity steps permit a fixed schedule. The following count applies even to singular $A$.
 
+**Proposition 3.** Starting at $T=I$, visit the vectors of any ordered basis once. A coordinate already correct costs no change. The rule below reaches $A$ with exactly $\operatorname{rank}(I-A)$ nonzero updates. No such sequence uses fewer.
+
+**Proof.** Maintain $\ker T\subseteq\ker A$. Let $B=\ker(T-A)$ be the vectors already correct and put $W=T(B)$. If the next basis vector $x$ needs a change, then $Tx\notin W$. Indeed, $Tx=Ty$ with $y\in B$ would imply $Ax=Ay=Ty$.
+
+Choose a form $f$ killing $W$, taking value one on $Tx$, and nonzero on $Ax$ whenever $Ax\notin W$. To see that this is possible, first impose the first two conditions. If the last fails, choose $g$ killing $W$ with $g(Ax)=1$ and add $g-g(Tx)f$ to $f$. Set
 $$
- p^{3b}\le \tau\le p^{5b},\quad
- \tau\le n\le p^{(a+14)b},\quad
- \max(s,p)^a\le n,\quad
- \tau n^{1-\eta/2}\le p^{ab}.
+                T'=(I+(Ax-Tx)\otimes f)T .
 $$
+Then $T'x=Ax$ and agreement on $B$ persists. For $z\in\ker T'$, write $c=f(Tz)$. We have $Tz=c(Tx-Ax)$, hence $c f(Ax)=0$. If $c=0$ the invariant gives $Az=0$. Otherwise $Ax=Ty=Ay$ for some $y\in B$, so $z-c(x-y)\in\ker T$ and again $Az=0$.
 
-The last inequality follows from $5+(a+14)(1-\eta/2)\le a$. `CommonConstruction` proves the size and gap assertions for the same layout for all inputs of length $8s^3$. `GapSlack` uses the explicit searches. `ScaleDegree` checks $2\lceil\log_{|F|}(n^2+1)\rceil\le p\le n^{\eta/2}$. Thus no bounded set of input lengths needs a special SAT solver.
-
-### B. Describing the initial tables
-
-A table has a vector space of possible labels. Its entry at a label is an element of $F$. The algorithm stores the **dimension** of the label space, linear maps comparing pairs of labels, and descriptions of allowed labels. Each local test reads at most four linear measurements, called a tag. The value of a test is a Boolean predicate of this tag, possibly using one modular test on the formula bits. Four is a fixed constant. Even a full lookup table on tags has polynomial size.
-
-**Addresses and comparisons.** Put $v=3b$, $A=3+11v$, and $H=\{0,\ldots,b-1\}\subset T$. Give each variable its $b$ base-$b$ digits. Concatenate three such addresses for a clause. Use the points of $T^v$, their coordinate lines and coordinate planes. Enumerate all points and ordered direction pairs. Sort the two directions and zero the varying coordinates to identify equal faces. Equal directions specify a line. This gives at most $(1+v^2)p^v$ sites and $v^2p^v$ comparisons as in Sites and OuterSystem.
-
-At every site use an array of $R=A(B+1)^2w_0$ scalars over $T$. Interpret the last index as coefficients of a polynomial of degree $<w_0$ in an auxiliary variable $Z$. The two indices of size $B+1$ are coefficients in the two varying directions. On a line only the first direction is used. At a point only the constant term is used. Set unused entries to zero.
-
-For each point $x$ and directions $i,j$, compare the $(i,j)$ face with the $i$ line through $x$, using the point when $i=j$ on the smaller side. Restrict the larger face by substituting $(Z-x_j)^h$ in direction $j$. Use the sorted order of the two axes to pick the correct coefficient index. Compare coefficients through length $w_0+(B+1)h$, zero-extending the smaller side. `ArrayProjection` gives these linear maps. Across all sites only $2p+1$ types are needed, consisting of the two orientations at each scalar and one zero-extension map. Compute the matrices by applying the substitutions to coordinate units. All these coefficient arrays have polynomial length.
-
-**Point conditions.** At a point $x$ substitute $Y_i=(Z-x_i)^h$ for the $v$ formal variables. Label components are three values $f_0,f_1,f_2$ and eleven sets of $v$ auxiliary values $g_{e,i}$. For each of the eleven expressions $E_e$, require
-
-$$
- E_e(Y,f)=\sum_i V_i(Y_i)\,g_{e,i},\qquad V_i(Y_i)=\prod_{z\in H}(Y_i-z).
-$$
-
-The first expression is $f_0(f_0-1)$. The next two are $f_0-f_1$ and $f_0-f_2$, each multiplied by the indicator for equal variable indices in all three blocks. For each of the eight sign choices the expression is the clause indicator times the product of the three factors for false literals. A factor is $1-f_i$ for a requested true value and $f_i$ for a requested false value.
-
-The indicator at a triple address $y$ is the product over coordinates $i$ and $z\in H\setminus\{y_i\}$ of $(Y_i-z)/(y_i-z)$. Sum these products over the diagonal or the indicated clauses. Each check is performed at all $Z\in T$. The difference has degree at most $4w_0<p$ by PointChecks, so the tests enforce a polynomial identity. The four measurements are the three values and the right side. They are linear functions of the label. The diagonal indicator is fixed. For a fixed tag, the clause check has the form
-
-$$
- \sum_{i,j,k} W_{ijk} X_{ijk,\alpha\beta\gamma}=z \quad\text{in }T .
-$$
-
-In fact the product of three false-literal factors is a known scalar. Multiply each address weight by that scalar, even when it is zero. To generate the weights, evaluate the product directly with at most $3b^2$ factors per triple. Neither a dense expansion in $3b$ variables nor an enumeration of all formulas is needed. Fixed truth values can use zero weights and target zero or one. See ClauseQueries and CommonTests.
-
-**Other conditions.** On a line in a direction outside block $i$, require that $f_i$ have the same value at all $p$ substitutions for that direction. Compare the univariate coefficients. The padding and line-flatness equations define a linear subspace. Reduce each such system to at most $R$ rows by elimination, and fill any unused rows with zeros. There is no additional condition on a plane. Pad the point and line tests so that there are $J=R+11p$ local tests per site. A satisfying assignment, its interpolating polynomials and their quotient witnesses appear only in the completeness proof. The algorithm does not construct them.
-
-**Changing the alphabet.** Inject $T$ into $Q$ by canonical residues. This need not preserve addition. Store the $R$ input coordinates, and for every scalar comparison output or tag measurement store the $R+1$ successive partial sums in $T$ of the defining linear form, starting with zero. Encode each stored scalar by the injection. In detail, let
-
-$$
- U=A(B+1)(w_0+(B+1)h),\quad
- M=(2p+1)U+4J,\quad D=R+(R+1)M.
-$$
-
-The register vector belongs to $Q^D$. Check that each input is in the image, each first sum is zero and each next sum is the encoded update from the previous sum and one input. Each gate reads at most three coordinates. On an invalid encoded scalar use any fixed default when decoding. The input and update tests exclude every such value from a valid record. The terminal tests read four final sums. Comparison maps simply select the relevant final sums and pad with zeros to dimension $D$. RunningSums and TemplateRecode verify uniqueness of the entire record and the tests. ProgramBounds gives $D\le L$ and the local count bound. Computing the matrices, even by dense elimination, is polynomial. At this point $q^D$ may be too large to enumerate.
-
-### C. One round of shortening
-
-For the parameters of part A, the following operations implement the layout of CommonRound. At entry, comparisons are between outputs of two $D$ by $D$ maps over $Q$. Each predicate consists of four linear measurements and a table on $Q^4$ returning one modular test of part B. All coordinates, bases, reindexings and tie breaks can be chosen lexicographically. Use first available pivots in elimination.
-
-**Factor a comparison.** To implement the output map $A_0$, start with $T_0=I$ and maintain $\ker T_0\subseteq\ker A_0$. If $T_0\ne A_0$, select a coordinate vector $x$ on which they differ. Put $W=T_0\ker(T_0-A_0)$. Then $T_0x\notin W$, since equality to $T_0y$ for a vector of agreement would imply $A_0x=A_0y=T_0x$. Solve for a linear form $\ell$ with $\ell(W)=0$ and $\ell(T_0x)=1$. If $A_0x$ is outside $W$ and $\ell(A_0x)=0$, solve for $g$ vanishing on $W$ with $g(A_0x)=1$ and add $g-g(T_0x)\ell$ to $\ell$. Replace
-
-$$
- T_0\ \longleftarrow\ (I+(A_0x-T_0x)\ell)T_0.
-$$
-
-This preserves all agreements and adds $x$. For the kernel invariant, if a new kernel vector is $z$, let $\lambda=\ell(T_0z)$. Then $T_0(z-\lambda x)=-\lambda A_0x$ and $\lambda\ell(A_0x)=0$. For $\lambda=0$ the old invariant suffices. Otherwise $A_0x\in W$. Pick a vector of agreement $y$ with $T_0y=A_0x$. The old invariant applied to $z-\lambda x+\lambda y$ gives $A_0z=0$. Thus $D$ updates suffice including idle ones. LinearUpdates even shows that the minimum number is $\operatorname{rank}(I-A_0)$.
-
-**Build the comparison graph.** Keep one node for each old site and a copy for each predicate, linked to its original. For each end of each comparison, make states $0,\ldots,D$ and an auxiliary node before each update. Link state zero to the original, each auxiliary node to its pre-update state by equality and to the next state by that update. Link the two terminal states by equality. Give a predicate node its four measurements and its test. Give an auxiliary node four copies of the scalar $\ell(x)$ and read the first copy for the update. Give ordinary states and original nodes zero tags. All nodes other than predicate copies have the constant true test. Direct links as in UpdatePlan, with the target always having zero tag. Each link then acts as $x\mapsto x+\Delta\,g(x)$ for a known linear $\Delta$ and source tag $g$.
-
-**Short observations.** Identify $Q^D$ with coefficient vectors of polynomials of degree $<D$. For each $z\in Q$, successively apply $f\mapsto(X-z)f'-k f$ for $k=D-1,\ldots,D-t$. This yields a surjective map $S_z$ into $Q^{d+t}$ by TrimMap. At each node create one site per $z$, with label $(v,y)$ of width $d+t+4$ intended as $(S_zx,g(x))$. Generate three kinds of checks.
-
-* For padding, choose a linear right inverse $R_z$ of $S_z$. Test $y-gR_zv\in g(\ker S_z)$. This uses only four measurements and elimination. Also test the old guard on $y$.
-* For a link compare $(v+S_z\Delta y,0)$ with the target label at $z$.
-* For each ordered pair of observations at one node let $f,g'$ denote the two full maps including tags. Compute a linear section $R$ of $g'$ on its image, extended to the whole space. Compute a projection $P_0$ with kernel $f(\ker g')$. Compare $P_0$ of the first label with $P_0 f R$ of the second. For labels in their respective images this equality holds precisely when the labels have a common preimage. LinearOverlap proves that this implementation also decodes to the cosets used by the soundness argument.
-
-All three operations use matrices of polynomial dimension. In particular a choice of representative or a set of long labels in a proof is never a list the algorithm must generate. Query tables are copied or constructed from four-coordinate lookups. Network records the new checks. If the old count of sites, predicates and comparisons is $S$, the new count is at most $20q^2(L+1)S$. The product bound of part A applies to every intermediate count because the same upper bound on the growth factor is at least one. Materialize each new program once. Expanding a recursive expression tree of all its old maps is unnecessary.
-
-### D. The resulting code
-
-The starting width is at least $p>b\ge(a+8)c$, so at least one round runs. At a final site the two predicates are a fixed padding test and a test on the four stored tag coordinates. For each of the $n=\tau q^{D_{\rm final}}$ entries evaluate the former and look up the latter. Replace a failed padding test by a constant false modular test. Thus exactly one modular equality suffices per entry. This is Template.last_guard.
-
-At this point enumerate **all final labels**. For each comparison and each possible output label, equate the sums of the table entries in its two fibers. Construct the rows by addition on one side and subtraction on the other, including when the two tables coincide. Let $C_0$ be the kernel over $F$ of these fixed rows. There are at most $p^{5b}q^{D_{\rm final}}\le P^2$ such equations. A failed modular test forces the corresponding coordinate to zero. The resulting subcode $C_X$ is exactly the masked code. No switch enters the fixed rows.
-
-The soundness and completeness conclusion of OneSpace, with the choices in GapSlack, is
-
-$$
- \begin{aligned}
- \mathrm{SAT}&\ \Longrightarrow\ \exists v\in C_X,\quad 0<\mathrm{wt}(v)\le\tau,\\
- \mathrm{UNSAT}&\ \Longrightarrow\ \forall 0\ne v\in C_X,\quad
-                    \mathrm{wt}(v)>\tau n^{1-\eta/2}.
- \end{aligned}
-$$
-
-The forward proof uses one occupied entry per table. The backward proof recovers an assignment from any nonzero word of weight at most the capacity. It handles cancellation in the sums above. In particular the procedure for generating the rows does not run the backward recovery algorithm.
-
-The displayed margin is more than needed in Section 3. In the machine proof the parameters can be chosen directly for the desired loss. The program constructs the first stage in `USeed`, advances the layout in `UAdvance`, iterates in `URun` and emits a parity-check matrix in `UFinish`. The guard truth values can be computed before the final elimination.
-
-### E. Why a short nonzero word decodes
-
-Here are several details of the soundness proof. A list at a site is the support of its table with the associated nonzero coefficients. A discrepancy between two measurements counts positions at which the two pushed tables have unequal coefficients. The recovery lemmas track an upper bound on list size, a lower bound on the largest surviving list, and errors in comparisons and local tests. The lower bound matters because zero tables satisfy every homogeneous equation.
-
-**1. Count single-label failures before averaging.** Let $Q$ be the field size, $p$ the characteristic, $S$ a set of polynomials of degrees below $D\le p$, and $h<p$ the number of ordinary derivatives including order zero. Choose an integer $\ell<p$ with
-
-$$
-|S|Q < (\ell+1)^{h+1}, \qquad R=(1+hD)\ell < Q.
-$$
-
-For jets of length $h$, the total numbers of lost distinct images and of labels involved in collisions, summed over evaluation points, are at most $|S|R$ and $2|S|R$. For a prime field, the integer part of $(|S|Q)^{1/(h+1)}$ gives the strict first inequality. Lean works directly with the inequalities, including the case of a perfect power.
-
-Shift every derivative polynomial by $X^D$. This preserves all collisions and makes the shifted polynomials nonzero. In the interpolation box select a relation with minimum support. Some derivative exponent varies among its active monomials. Take the largest such coordinate $i$. If weighting each coefficient by its exponent at $i$ always gave another vanishing relation, subtracting a scalar multiple of the original would remove one monomial and leave another. The exponent bound prevents cancellation modulo the characteristic. Hence some label has a nonzero weighted polynomial. The first-order difference of the two substituted identities shows that every collision of this label is a root of that polynomial. The scaled product rule never divides by a coordinate value.
-
-For a tuple of $m$ coefficients, choose such a label among the distinct first coefficients, then among the distinct second coefficients inside the chosen prefix, and continue. Every competitor first separates at one of these $m$ positions. A collision forces a jet collision there. The chosen leaf therefore has at most $mR$ bad points. Remove it and repeat. This replaces the weighting of prefix subtrees in Hair and Sahai. No balance among their sizes is assumed.
-
-**2. Use a polynomial projection for shortening.** In a space of degree below $j+1$, use
-
-$$
-P \longmapsto (X-a)P'-jP.
-$$
-
-In the Taylor basis at $a$ the multiplier at index $i$ is $i-j$. Iterating $t$ times from dimension $d+t$ leaves a polynomial of degree below $d$. The kernel on that space consists of the multiples of $(X-a)^d$. At other points multiplicities drop by at most $t$. This proves the three-kernel direct-sum property and allows the jet estimate to be applied twice, on the distinct images at each stage. Extra additive measurements are retained as a common tag.
-
-In Polar.Family.recover the full dimension bound is $d+2t$ with $d>t$. Repeated pair indices are allowed in the average and charged at most $M/Q$. The proof produces a table of support at most $M$ whose discrepancy at every index is at most $64(\mu M+e)$. Removing padding first changes pair errors to at most $3e$. Including the loss on the tested table gives $193(e+\mu M)$. Each recovered map costs at most $430(e+\mu M)$. For routes of length at most $L$, the common one-step multiplier $1000(L+1)$ covers the two chains, a predicate or a largest-list loss. These constants are upper bounds.
-
-**3. Fit in a fixed coordinate order.** For this estimate $Q$ counts samples on each axis. In the initial system it equals $p=|T|$, and interpolation takes place over the rational function field $K=T(Z)$ on the distinct samples $(Z-x)^{h_{\rm depth}}$ for $x\in T$, with $h_{\rm depth}=6(ab+1)$. We use $h$ locally for the dimension. In dimension $h$ let $u=B+1$, $Q\ge128hu^2$, and $E\le1/(64hu)$. Set $\eta=1/(64hu)$, $\tau_0=\eta/h$, and $\theta=1/(32u)$. In a layer of dimension $j$ the permitted combined error is $(2h-j)\tau_0$. Passing to dimension $j-1$ adds $\tau_0$. Applying the averaging bound to the sum of the slice and crossing errors gives at least $u$ suitable slices. Interpolate their fits. The rough fit is within $1/2$, and the variance inequality
-
-$$
-z(1-z)\le 2E + hB/Q
-$$
-
-improves this to $z\le4E+2hB/Q$. The proof allows a different line prescription on every axis line. It only chooses the starting occurrence once. An initial, more restrictive choice of $\theta$ would have required a larger field for large $h$. The displayed choice is the one used by the checked proof.
-
-**4. Recover identities off the sample grid.** The code extends the fitted tuple to functions on the whole field whose restrictions in each coordinate are polynomials of degree at most $B$. Each residual has individual degree at most $4B$. A nonzero value anywhere forces a sampled nonzero fraction at least $1-4hB/Q$. For a component that should be constant off its own block, fix a good sampled value of an outside coordinate by averaging. The difference from this fixed slice has small support on the sample grid and is therefore zero everywhere. The eleven equations then give Boolean values, equal copies and satisfaction of each signed clause at its own index triple.
-
-### F. From local estimates to a global witness
-
-After deleting invalid entries, a table with at most $N$ tests of error $e$ loses at most $(N+1)e$ in the tracked maximum-list guarantee, and comparisons have error at most $(2N+1)e$ by CircuitClean. WireMatching handles a wire that is injective only on allowed labels. SliceBudget and SliceDigits turn the jet collision bound for each parent list into averaged incidence failures. No union bound over all labels is needed.
-
-GridExchange proves the endpoint distribution identity by permuting coordinates between independent points. BubbleOrder, Trails and LastLine put each desired direction last in turn. The prefix then gives a single prescription on a whole line with a defined fallback on failure. GridIncidences and IncidenceBudget verify the commuting comparisons, forward and reverse movements, and the average cost of each adjacent swap.
-
-Write $j$ for dimension, $k$ for the guaranteed clean list size, $a_0$ for a bound per incidence, and $e_0\le a_0$ for cleaned comparison error. PointSupply yields mean point mass at least $k-2a_0-j(a_0+e_0)$. A single step costs at most $2a_0$ on average. PlaneSquare bounds a swap by $14a_0$. With at most $j$ swaps per direction, the sufficient inequality at $\delta=1/(64j(B+1))$ is
-
-$$
- 2ja_0 + j(2ja_0+14ja_0) < \delta\big(k-2a_0-j(a_0+e_0)\big).
-$$
-
-The compiled system has $j=3b$, $B=6b^2$. The generic estimates use the larger digit parameter $3b^2$ to cover both quantities. InitialDecode and TemplateOuter instantiate the local data and bounds with this choice. The resulting paths provide the line data for the fitting and decoding step in part E. This recovers one satisfying assignment.
+Each change increases $\dim B$ by at least one. Agreement holds on a basis by the end, so at most $\dim V-\dim\ker(I-A)=\operatorname{rank}(I-A)$ changes occur. Conversely each difference $T'-T$ has rank at most one. Summing the differences gives the matching lower bound. The formal program retains the idle slots. The count is checked in `HardRank.Factor.optimal` in `UOptimal.lean`.
 
 ## References
 

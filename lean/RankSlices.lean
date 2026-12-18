@@ -1,23 +1,9 @@
 import SliceDecode
+import NetworkLayout
 open Finset AxisFit Shortening TableCode DistanceRank Filter
 open scoped Classical BigOperators
 noncomputable section
 namespace Transport
-
-structure Replacement {I A J B U V W D : Type} (C : Checks I A J B) (H : Checks U V W D)
-    (len cap : ℕ) (μ : ℝ) : Prop where
-  wired : Wired C H len cap μ
-  extend : ∀ x, Consistent H x → ∃ y, Consistent C y
-
-theorem through_rounds {Is As Js Bs : ℕ → Type}
-    (H : ∀ j, Checks (Is j) (As j) (Js j) (Bs j))
-    {r len cap : ℕ} {μ : ℝ} (hw : ∀ j < r, Replacement (H j) (H (j+1)) len cap μ)
-    (h : ∃ x, Consistent (H r) x) : ∃ y, Consistent (H 0) y := by
-  induction r with
-  | zero => exact h
-  | succ r ih =>
-    obtain ⟨x,hx⟩ := h
-    exact ih (fun j hj => hw j (by omega)) ((hw r (by omega)).extend x hx)
 
 /-- The matrix space is chosen before any satisfiability witness.
 All soundness inputs are descriptions of single labels, local

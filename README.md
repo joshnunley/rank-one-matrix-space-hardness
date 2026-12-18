@@ -1,30 +1,38 @@
 # Near-linear hardness for the rank-one problem in matrix spaces over finite fields
 
-**Joshua Nunley** · Research preprint · 18 December 2026 · v0.1.0
+**Joshua Nunley** · Research preprint · 18 December 2026 · v0.2.0
 
-[Paper (PDF)](paper/paper.pdf) · [Readable text](paper/paper.md) · [Verification](VERIFY.md) · [Machine-readable results](metadata/results.json) · [Citation](CITATION.cff)
+[Paper (PDF)](paper/paper.pdf) · [Readable text](paper/paper.md) · [Verification](VERIFY.md) · [Machine-readable results](metadata/results.json) · [Released citation](CITATION.cff)
 
 **Fix a finite field and any $0<\epsilon<1$.** A deterministic polynomial-time reduction maps satisfiable 3-SAT instances to matrix spaces containing a rank-one matrix. On unsatisfiable instances every nonzero member has rank strictly greater than $N^{1-\epsilon}$.
 
 **AI disclosure.** OpenAI Codex contributed substantially to the mathematics, proofs, software, Lean formalization, manuscript and review. [Contribution details and limitations](AI_USE.md). Independent human review is outstanding.
 
-## What the result covers
+## How the proof works
 
-The input to the rank problem is an independent basis of a nonzero linear space of square matrices. The question concerns the minimum rank among **nonzero** members of its span. The bound measures the side $N$ of the printed matrices. The polynomial time bound uses the length of the encoded 3-SAT instance.
+Keep a codeword in each row. Give each column its own linear tests. A short word $v$ selects so few tests that one nonzero vector $u$ passes all of them. Then $uv^\top$ works. In the reverse direction, a folded Wronskian limits how many column tests any low-dimensional subspace can meet. Reading a nonzero row recovers a short codeword.
 
-The reusable step turns a length-$n$ linear code into $n$-by-$n$ matrices. A short codeword selects columns that can all use one polynomial. A folded Wronskian bounds how many columns can be nonzero in low rank. The gap loss is at most $2\lceil\log_{|F|}(n^2+1)\rceil$ before the identity-line convention.
+The side remains $n$ for a length-$n$ code. The gap loss is at most $2\lceil\log_{|F|}(n^2+1)\rceil$. If the resulting space is zero, the printer substitutes the identity line. The resulting promise concerns the minimum rank of **nonzero** matrices. The construction is asymptotic, has very large constants and permits general square matrices.
 
-Sections 2 and 3 combine this with [Hair and Sahai, Theorem 1.6](https://arxiv.org/abs/2612.12869). The formal proof builds the necessary distance instance directly. See [Guruswami, Ren and Tang](https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2026.19) for the earlier promise problem. The reduction is asymptotic and has enormous constants. No separation of P and NP is claimed.
+## Ways into the proof
 
-## How to check it
+| Question | Where to start |
+| --- | --- |
+| What changes when a single parity-check entry changes? | [Section 2](paper/paper.md#2-encoding-distance-by-rank) and the executable [five-coordinate example](examples/five.py) over $\mathbb F_{29}$ |
+| Can I substitute a different code or a different set of column tests? | [Common factor and transfer](lean/DistanceRank.lean), [folded determinant](lean/FoldedRank.lean) and [exact criterion for column supports](lean/ColumnTests.lean) |
+| How are the source checks produced in polynomial time? | [Guide to the direct proof](paper/guide.md) and [uniform transfer](lean/uniform-lean/UDistance.lean) |
+| Where is the actual hardness reduction? | [Named clauses](lean/uniform-lean/UNamed.lean), [dense output](lean/uniform-lean/UProblem.lean) and [the final machine theorem](lean/uniform-lean/UMachine.lean) |
+| How many rank-one updates does one comparison require? | [Section 5](paper/paper.md#5-an-optimal-sequence-of-rank-one-updates) and [the optimality theorem](lean/uniform-lean/UOptimal.lean) |
 
-Lean proves the reduction from signed three-slot clauses with binary variable names to a dense basis on a deterministic binary-stack machine. The usual inference of NP-hardness uses the standard NP-completeness of 3-SAT externally. The machine theorem includes neither symmetry nor the stronger one-input-bit-per-generator restriction.
+The paper uses Hair and Sahai's distance theorem for a short proof. The formal reduction constructs its own source instance following their methods. Lean ends at an explicit deterministic stack machine. The inference of NP-hardness uses the usual NP-completeness of 3-SAT externally. The separate length-dependent projection result is optional.
 
-* [`HardRank.Named.machine_rank_one_gap`, `HardRank.dense_unique`](lean/uniform-lean/UMachine.lean)
-* [`HardRank.Named.equivalent`](lean/uniform-lean/UNamed.lean)
-* [`HardRank.CheckInput.uniform`](lean/uniform-lean/UDistance.lean)
-* [`HardRank.rank_one_gap`](lean/uniform-lean/UOriginal.lean)
+## Reproduce it
 
-Begin with the [clause semantics](lean/uniform-lean/UNamed.lean), [input tree](lean/uniform-lean/UNameRead.lean), [bit encoding](lean/uniform-lean/UBits.lean), [dense output](lean/uniform-lean/UProblem.lean), [controller](lean/uniform-lean/UController.lean) and [machine theorem](lean/uniform-lean/UMachine.lean). The dependency list in `lean/check_lean.sh` supplies the first stage of the full checker. Run `scripts/verify.sh` for the complete result.
+```sh
+python3 examples/five.py
+lake exe cache get
+bash scripts/verify.sh transfer
+bash scripts/verify.sh
+```
 
-[Rebuild instructions](VERIFY.md) cover dependencies, commands and the [recorded Lean run](evidence/lean.log). Cite the [versioned preprint](https://github.com/joshnunley/rank-one-matrix-space-hardness/blob/v0.1.0/paper/paper.pdf) and give the tag or commit when referring to proof code. The repository is a public research draft. No priority claim is implied.
+See [verification instructions and version comparison](VERIFY.md) for dependencies and narrower checks. The [citation file](CITATION.cff) refers to [v0.2.0](https://github.com/joshnunley/rank-one-matrix-space-hardness/releases/tag/v0.2.0). This revision includes additional arguments and an updated [replay log](evidence/lean.log). No priority claim is implied.

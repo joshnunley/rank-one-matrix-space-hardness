@@ -1,9 +1,9 @@
 {
   "title": "Near-linear hardness for the rank-one problem in matrix spaces over finite fields",
   "author": "Joshua Nunley",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "date": "2026-12-18",
-  "field": "Computational complexity / Coding theory",
+  "field": "Complexity / Coding theory",
   "short_title": "Rank-one hardness in matrix spaces",
   "summary": "Deterministic 3-SAT reduction to matrix spaces with rank one versus minimum nonzero rank above N^(1-epsilon) over each fixed finite field. Lean 4 machine proof.",
   "problem": "The input to the rank problem is an independent basis of a nonzero linear space of square matrices. The question concerns the minimum rank among **nonzero** members of its span. The bound measures the side $N$ of the printed matrices. The polynomial time bound uses the length of the encoded 3-SAT instance.",
@@ -34,7 +34,7 @@
   "paper": "paper/paper.pdf",
   "text": "paper/paper.md",
   "ai_disclosure": "AI_USE.md",
-  "status": "Preprint. Substantial AI contribution. No human peer review claimed.",
+  "status": "Research preprint. Substantial AI contribution and fresh-context AI review. Independent human review outstanding.",
   "formal_entries": [
     {
       "file": "lean/uniform-lean/UMachine.lean",
@@ -60,8 +60,40 @@
       "theorems": [
         "HardRank.rank_one_gap"
       ]
+    },
+    {
+      "file": "lean/DistanceRank.lean",
+      "theorems": [
+        "DistanceRank.common_factor",
+        "DistanceRank.reduction",
+        "DistanceRank.finite_transfer"
+      ]
+    },
+    {
+      "file": "lean/ColumnTests.lean",
+      "theorems": [
+        "DistanceRank.support_iff",
+        "DistanceRank.folded_design"
+      ]
+    },
+    {
+      "file": "lean/LinearUpdates.lean",
+      "theorems": [
+        "Shortening.Update.pivot",
+        "Shortening.Update.exact_length"
+      ]
+    },
+    {
+      "file": "lean/uniform-lean/UOptimal.lean",
+      "theorems": [
+        "HardRank.Factor.optimal"
+      ]
     }
   ],
   "lean_version": "4.33.1",
-  "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474"
+  "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "guide": "paper/guide.md",
+  "example": "examples/five.py",
+  "release": "https://github.com/joshnunley/rank-one-matrix-space-hardness/releases/tag/v0.2.0",
+  "pdf_download": "https://github.com/joshnunley/rank-one-matrix-space-hardness/releases/download/v0.2.0/rank-one-matrix-space-hardness.pdf"
 }

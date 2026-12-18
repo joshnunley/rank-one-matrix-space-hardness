@@ -1,7 +1,6 @@
 import FoldedRank
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.FieldTheory.Finite.Extension
-import Mathlib.FieldTheory.Minpoly.Field
 import Mathlib.Data.Nat.Log
 open Polynomial Matrix Module
 
@@ -245,12 +244,10 @@ theorem column_support {γ : E} {D : ℕ} {M : Square F n}
 
 end Support
 
-theorem atPoint_coeff (P : F[X]) (x : E) (hd : P.natDegree < n) :
-    atPoint x (fun i : Fin n => P.coeff i.val) = aeval x P := by
-  rw [atPoint, aeval_def, eval₂_eq_sum_range' _ hd]
-  exact Fin.sum_univ_eq_sum_range (fun i => algebraMap F E (P.coeff i) * x^i) n
+open scoped Classical
+variable {m : ℕ}
 
-theorem rank_one_outer {w v : Word F n} (hw : w ≠ 0) (hv : v ≠ 0) :
+theorem rank_one_outer {w : Word F m} {v : Word F n} (hw : w ≠ 0) (hv : v ≠ 0) :
     (vecMulVec w v).rank = 1 := by
   refine Nat.le_antisymm (rank_vecMulVec_le w v) ?_
   rw [rank_eq_finrank_span_cols]
@@ -265,42 +262,48 @@ theorem rank_one_outer {w v : Word F n} (hw : w ≠ 0) (hv : v ≠ 0) :
   rw [ht, Submodule.mem_bot] at hc
   exact (mul_ne_zero hi hj) (congrFun hc i)
 
+/-- If the tests on the occupied columns cost fewer scalars than
+the height, a rank-one witness preserves the prescribed right factor. -/
+theorem common_factor {W : Type*} [AddCommGroup W] [Module F W] [FiniteDimensional F W]
+    (test : Fin n → Word F m →ₗ[F] W) {v : Word F n} (hv : v ≠ 0)
+    (small : wt v * finrank F W < m) :
+    ∃ w : Word F m, (vecMulVec w v).rank = 1 ∧ ∀ i, test i ((vecMulVec w v).col i) = 0 := by
+  let S := {i : Fin n // v i ≠ 0}
+  let f : Word F m →ₗ[F] (S → W) := LinearMap.pi fun i : S => test i.val
+  have h : finrank F (S → W) < finrank F (Word F m) := by
+    simpa [S,Word,finrank_pi,finrank_pi_fintype,Fintype.card_subtype,wt] using small
+  obtain ⟨w,hw,hn⟩ := (LinearMap.ker f).ne_bot_iff.mp (LinearMap.ker_ne_bot_of_finrank_lt h)
+  refine ⟨w,rank_one_outer hn hv,fun i => ?_⟩
+  rw [show (vecMulVec w v).col i = v i • w from funext fun j => mul_comm _ _,map_smul]
+  by_cases hi : v i = 0
+  · rw [hi,zero_smul]
+  · have z : test i w = 0 := congrFun (LinearMap.mem_ker.mp hw) ⟨i,hi⟩
+    rw [z,smul_zero]
+
+/-- Each column contributes b extension coordinates, or at most bD
+scalar equations over the base field. -/
+def blockTest (γ : E) (b : ℕ) (i : Fin n) : Word F n →ₗ[F] (Fin b → E) :=
+  LinearMap.pi fun a : Fin b =>
+    { toFun := atPoint (γ ^ (b * i.val + a.val))
+      map_add' := atPoint_add _
+      map_smul' := fun c w => by rw [atPoint_smul, Algebra.smul_def]; rfl }
+
 /-- A short base-field word yields a rank-one witness with exactly
 that right factor. The extension is used only to impose tests. -/
 theorem complete [FiniteDimensional F E] (code : Submodule F (Word F n))
     (γ : E) (hn : 0 < n) (hb : b = (n - 1) / (finrank F E * T))
     {v : Word F n} (hvc : v ∈ code) (hv : v ≠ 0) (hs : wt v ≤ T) :
     ∃ w : Word F n, vecMulVec w v ∈ space code γ b ∧ (vecMulVec w v).rank = 1 := by
-  classical
-  let S := Finset.univ.filter (fun i => v i ≠ 0)
-  let x : Fin S.card × Fin b → E := fun j =>
-    γ ^ (b * (S.equivFin.symm j.1).val.val + j.2.val)
-  obtain ⟨P, hp, hd, hz⟩ := FoldedRank.locator (F := F) (K := E)
-    (s := S.card) hs hb (fun j => (aeval (x j)).toRingHom)
-    (fun j => minpoly F (x j))
-    (fun j => minpoly.ne_zero (Algebra.IsIntegral.isIntegral (x j)))
-    (fun j => minpoly.natDegree_le (x j)) (fun j => minpoly.aeval F (x j))
-  let w : Word F n := fun i => P.coeff i.val
-  have hd' : P.natDegree < n := by omega
-  have hw : w ≠ 0 := by
-    intro he
-    have hh : P.coeff P.natDegree = 0 := congrFun he ⟨_, hd'⟩
-    exact (leadingCoeff_ne_zero.mpr hp) hh
-  refine ⟨w, ⟨fun j => code.smul_mem (w j) hvc, ?_⟩, rank_one_outer hw hv⟩
-  intro i a ha
-  have he : (vecMulVec w v).col i = v i • w := by
-    funext j
-    exact mul_comm _ _
-  rw [he, atPoint_smul]
-  by_cases hi : v i = 0
-  · rw [hi, map_zero, zero_mul]
-  · let t : S := ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
-    have hx : x (S.equivFin t, ⟨a, ha⟩) = γ ^ (b * i.val + a) := by
-      simp [x, t]
-    have hh : aeval (x (S.equivFin t, ⟨a, ha⟩)) P = 0 := hz _
-    rw [hx] at hh
-    unfold w
-    rw [atPoint_coeff P _ hd', hh, mul_zero]
+  have cost : wt v * finrank F (Fin b → E) < n := by
+    rw [finrank_pi_fintype,Finset.sum_const,Finset.card_univ,Fintype.card_fin,smul_eq_mul]
+    calc
+      _ ≤ T * (b * finrank F E) := Nat.mul_le_mul_right _ hs
+      _ = b * (finrank F E*T) := by ring
+      _ ≤ n-1 := hb ▸ Nat.div_mul_le_self _ _
+      _ < n := by omega
+  obtain ⟨w,hr,h⟩ := common_factor (blockTest γ b) hv cost
+  exact ⟨w,⟨fun j => code.smul_mem (w j) hvc,fun i a ha => congrFun (h i) ⟨a,ha⟩⟩,
+    hr⟩
 
 /-- A bundle of algebraic guarantees, independent of hardness and cost. -/
 def Transfers (code : Submodule F (Word F n)) (T D : ℕ)
@@ -377,5 +380,7 @@ theorem transfer_gap {D k : ℕ} {code : Submodule F (Word F n)}
 
 end DistanceRank
 
+#print axioms DistanceRank.common_factor
+#print axioms DistanceRank.complete
 #print axioms DistanceRank.finite_transfer
 #print axioms DistanceRank.transfer_gap

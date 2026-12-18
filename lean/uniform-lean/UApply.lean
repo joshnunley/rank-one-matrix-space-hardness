@@ -9,9 +9,6 @@ def code {s : ℕ} : Wire s → V
   | .const b => .bit b
   | .input i b => .pair (.num (bitOrder s i).val) (.bit b)
 
-def feed (z : Instance) : List V :=
-  (flatten (bitOrder z.vars) z.clauses).map V.bit
-
 def evaluate (z : Instance) (v : V) : V :=
   if v.tag = 0 then v
   else if (V.list ((feed z).drop v.left.value)).left.value = 0

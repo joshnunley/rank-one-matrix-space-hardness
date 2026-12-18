@@ -1,4 +1,4 @@
-import LiftDecode
+import LiftField
 import Mathlib.Combinatorics.Nullstellensatz
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.FieldTheory.RatFunc.Basic

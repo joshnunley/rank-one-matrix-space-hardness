@@ -1,4 +1,4 @@
-import RankSlices
+import SliceDigits
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Projection
 open Module
@@ -45,52 +45,62 @@ theorem choose_form {W : Submodule K V} {x : V} (hx : x ∉ W) (y : V) :
     · simp [h,h1]
   exact ⟨f,hf,he,fun ht => False.elim (h ht)⟩
 
-/-- Move one more input to its target. A singular update only loses
-information already discarded by the target. -/
+/-- A disagreement survives in the quotient by the common outputs.
+The input and output spaces can have different dimensions. -/
+theorem fresh {M : Type} [AddCommGroup M] [Module K M] {A T : M →ₗ[K] V}
+    (hk : LinearMap.ker T ≤ LinearMap.ker A) {x : M} (hx : T x ≠ A x) :
+    T x ∉ (LinearMap.ker (T-A)).map T := by
+  rintro ⟨w,hw,ht⟩
+  have ha : A (w-x) = 0 := hk (LinearMap.mem_ker.mpr (by rw [map_sub,ht,sub_self]))
+  rw [map_sub,sub_eq_zero] at ha
+  have hw : T w = A w := sub_eq_zero.mp hw
+  exact hx (ht.symm.trans (hw.trans ha))
+
+/-- Both the existence proof and its coordinate algorithm use this step.
+A singular update can only erase information already lost by A. -/
+theorem pivot {M : Type} [AddCommGroup M] [Module K M] {A T : M →ₗ[K] V}
+    (hk : LinearMap.ker T ≤ LinearMap.ker A) {x : M} {f : V →ₗ[K] K}
+    (he : f (T x) = 1) (hc : f (A x) = 0 → A x ∈ (LinearMap.ker (T-A)).map T) :
+    let d : Update K V := ⟨f,A x - T x⟩
+    d.act (T x) = A x ∧ LinearMap.ker (d.act.comp T) ≤ LinearMap.ker A := by
+  constructor
+  · change T x + f (T x) • (A x - T x) = A x
+    rw [he,one_smul]
+    abel
+  intro z hz
+  change T z + f (T z) • (A x - T x) = 0 at hz
+  have ht : T z = f (T z) • (T x - A x) := by
+    rw [← neg_sub,smul_neg]
+    exact eq_neg_of_add_eq_zero_left hz
+  have ha := congrArg f ht
+  rw [map_smul,map_sub,he,smul_eq_mul] at ha
+  have hp : f (T z) * f (A x) = 0 := by linear_combination ha
+  rcases mul_eq_zero.mp hp with h|h
+  · exact hk (LinearMap.mem_ker.mpr (by rw [ht,h,zero_smul]))
+  obtain ⟨w,hw,hw'⟩ := hc h
+  have hw : T w = A w := sub_eq_zero.mp hw
+  have hy : T (z - f (T z) • (x-w)) = 0 := by
+    rw [map_sub,map_smul,map_sub,hw',← ht,sub_self]
+  have hr : A (z - f (T z) • (x-w)) = 0 := hk (LinearMap.mem_ker.mpr hy)
+  rw [map_sub,map_smul,map_sub,← hw,hw',sub_self,smul_zero,sub_zero] at hr
+  exact hr
+
 theorem improve (A T : V →ₗ[K] V) (hk : LinearMap.ker T ≤ LinearMap.ker A)
     (hne : T ≠ A) : ∃ d : Update K V,
     LinearMap.ker (d.act.comp T) ≤ LinearMap.ker A ∧
     LinearMap.ker (T-A) < LinearMap.ker (d.act.comp T - A) := by
   obtain ⟨x,hx⟩ := not_forall.mp (fun h : ∀ x, T x = A x => hne (LinearMap.ext h))
-  let W := (LinearMap.ker (T-A)).map T
-  have hu (z : V) : z ∈ LinearMap.ker (T-A) ↔ T z = A z := by
-    rw [LinearMap.mem_ker,LinearMap.sub_apply,sub_eq_zero]
-  have hn : T x ∉ W := by
-    rintro ⟨z,hz,h⟩
-    have hy : A (z-x) = 0 := hk (LinearMap.mem_ker.mpr (by rw [map_sub,h,sub_self]))
-    rw [map_sub,sub_eq_zero] at hy
-    exact hx (h.symm.trans (((hu z).mp hz).trans hy))
-  obtain ⟨f,hf,he,hc⟩ := choose_form hn (A x)
-  let d : Update K V := ⟨f,A x - T x⟩
-  have hd (z : V) : d.act.comp T z = T z + f (T z) • (A x - T x) := rfl
-  refine ⟨d,?_,?_,?_⟩
+  obtain ⟨f,hf,he,hc⟩ := choose_form (fresh hk hx) (A x)
+  obtain ⟨hit,ker⟩ := pivot hk he hc
+  refine ⟨⟨f,A x - T x⟩,ker,?_,?_⟩
   · intro z hz
-    rw [LinearMap.mem_ker,hd] at hz
-    have ht : T z = f (T z) • (T x - A x) := by
-      rw [← neg_sub,smul_neg]
-      exact eq_neg_of_add_eq_zero_left hz
-    have ha := congrArg f ht
-    rw [map_smul,map_sub,he,smul_eq_mul] at ha
-    have hp : f (T z) * f (A x) = 0 := by linear_combination ha
-    rcases mul_eq_zero.mp hp with h|h
-    · exact hk (LinearMap.mem_ker.mpr (by rw [ht,h,zero_smul]))
-    obtain ⟨w,hw,hw'⟩ := hc h
-    have hy : T (z - f (T z) • (x-w)) = 0 := by
-      rw [map_sub,map_smul,map_sub,hw',← ht,sub_self]
-    have hr : A (z - f (T z) • (x-w)) = 0 := hk (LinearMap.mem_ker.mpr hy)
-    rw [map_sub,map_smul,map_sub,← (hu w).mp hw,hw',sub_self,smul_zero,sub_zero] at hr
-    exact hr
-  · intro z hz
+    have hz' : T z = A z := sub_eq_zero.mp hz
     have h0 := hf (T z) ⟨z,hz,rfl⟩
-    apply LinearMap.mem_ker.mpr
-    rw [LinearMap.sub_apply,hd,h0,zero_smul,add_zero,(hu z).mp hz,sub_self]
+    change T z + f (T z) • (A x - T x) - A z = 0
+    rw [h0,zero_smul,add_zero,hz',sub_self]
   · intro h
-    apply hx
-    apply (hu x).mp
-    apply h
-    apply LinearMap.mem_ker.mpr
-    rw [LinearMap.sub_apply,hd,he,one_smul]
-    abel
+    exact hx (sub_eq_zero.mp (h (show x ∈ LinearMap.ker
+      ((Update.mk f (A x - T x)).act.comp T - A) from sub_eq_zero.mpr hit)))
 
 def run (steps : ℕ → Update K V) (T : V →ₗ[K] V) : ℕ → V →ₗ[K] V
   | 0 => T
@@ -119,13 +129,8 @@ theorem complete (A T : V →ₗ[K] V) (hk : LinearMap.ker T ≤ LinearMap.ker A
     ∃ q, run q T k = A := by
   induction k generalizing T with
   | zero =>
-    by_cases he : T = A
-    · exact ⟨fun _ => idle,he⟩
-    obtain ⟨d,_,hd⟩ := improve _ _ hk he
-    have h1 := Submodule.finrank_lt_finrank_of_lt hd
-    have h2 := (LinearMap.ker (d.act.comp T-A)).finrank_le
-    have h3 := (T-A).finrank_range_add_finrank_ker
-    omega
+    have hz := Submodule.finrank_eq_zero.mp (Nat.eq_zero_of_le_zero hk')
+    exact ⟨fun _ => idle,sub_eq_zero.mp (LinearMap.range_eq_bot.mp hz)⟩
   | succ k ih =>
     by_cases he : T = A
     · exact ⟨fun _ => idle,(run_idle _ _).trans he⟩
@@ -136,13 +141,27 @@ theorem complete (A T : V →ₗ[K] V) (hk : LinearMap.ker T ≤ LinearMap.ker A
     obtain ⟨q,hq⟩ := ih _ hk1 (by omega)
     exact ⟨_,(run_cons d q T k).trans hq⟩
 
-theorem necessary (q : ℕ → Update K V) (T : V →ₗ[K] V) (k : ℕ) :
-    finrank K (LinearMap.range (T - run q T k)) ≤ k := by
+/-- Count the updates left after dropping zero displacements. -/
+def active (q : ℕ → Update K V) (k : ℕ) :=
+  ((Finset.range k).filter fun i => (q i).add ≠ 0).card
+
+omit [FiniteDimensional K V] in
+theorem active_succ (q : ℕ → Update K V) (k : ℕ) :
+    active q (k+1) = active q k + if (q k).add = 0 then 0 else 1 := by
+  by_cases h : (q k).add = 0 <;> simp [active,Finset.range_add_one,Finset.filter_insert,h]
+
+theorem necessary_active (q : ℕ → Update K V) (T : V →ₗ[K] V) (k : ℕ) :
+    finrank K (LinearMap.range (T - run q T k)) ≤ active q k := by
   induction k with
   | zero =>
     rw [run,sub_self,LinearMap.range_zero]
     simp
   | succ k ih =>
+    rw [active_succ]
+    split
+    · rename_i h
+      have he : (q k).act = LinearMap.id := by ext; simp [h]
+      rw [next,he,LinearMap.id_comp,Nat.add_zero]; exact ih
     let u := (LinearMap.id : K →ₗ[K] K).smulRight (q k).add
     have h : LinearMap.range (T - run q T (k+1)) ≤
         LinearMap.range (T - run q T k) ⊔ LinearMap.range u := by
@@ -155,6 +174,11 @@ theorem necessary (q : ℕ → Update K V) (T : V →ₗ[K] V) (k : ℕ) :
     have hu : finrank K (LinearMap.range u) ≤ 1 := u.finrank_range_le.trans_eq (finrank_self K)
     exact (Submodule.finrank_mono h).trans
       ((Submodule.finrank_add_le_finrank_add_finrank _ _).trans (Nat.add_le_add ih hu))
+
+theorem necessary (q : ℕ → Update K V) (T : V →ₗ[K] V) (k : ℕ) :
+    finrank K (LinearMap.range (T - run q T k)) ≤ k := by
+  apply (necessary_active q T k).trans
+  simpa [active] using Finset.card_filter_le (Finset.range k) (fun i => (q i).add ≠ 0)
 
 /-- Sharp length, with zero updates permitted for padding. -/
 theorem exact_length (A : V →ₗ[K] V) (k : ℕ) :
@@ -170,5 +194,6 @@ theorem factor (A : V →ₗ[K] V) (k : ℕ) (hk : finrank K V ≤ k) :
 
 end Update
 end Shortening
+#print axioms Shortening.Update.pivot
 #print axioms Shortening.Update.exact_length
 #print axioms Shortening.Update.factor

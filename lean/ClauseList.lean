@@ -22,8 +22,6 @@ def valid (x : Fin s → Bool) : Clause s → Prop
 
 def solution (C : List (Clause s)) := ∃ x, ∀ c ∈ C, valid x c
 
-def fresh (s : ℕ) (b : Bool) : Bit (s+1) := (0,0,0,b,b,b)
-
 def triple (x y z : Literal s) : Bit (s+1) :=
   (x.1.succ,y.1.succ,z.1.succ,x.2,y.2,z.2)
 
@@ -32,9 +30,6 @@ def expand : Clause s → List (Bit (s+1))
   | .one x => [triple x x x]
   | .two x y => [triple x y y]
   | .three x y z => [triple x y z]
-
-def sat (x : Fin s → Bool) : Bit s → Prop
-  | (i,j,k,u,v,w) => x i = u ∨ x j = v ∨ x k = w
 
 theorem expand_iff (x : Fin (s+1) → Bool) (c : Clause s) :
     (∀ b ∈ expand c, sat x b) ↔ valid (fun i => x i.succ) c := by

@@ -1,4 +1,5 @@
 import LiftSystem
+import SliceDecode
 open Module Finset WeightedTables Shortening TableCode AxisFit DistanceRank Filter
 open scoped Classical BigOperators
 noncomputable section

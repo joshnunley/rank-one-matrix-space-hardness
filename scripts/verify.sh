@@ -6,4 +6,4 @@ if command -v sha256sum >/dev/null; then
 else
   shasum -a 256 -c evidence/lean.sha256
 fi
-lake env bash lean/uniform-lean/check.sh
+lake env bash lean/uniform-lean/check.sh "$@"
